@@ -202,8 +202,8 @@ export default async function handler(req, res) {
       "<div id=\"exit-popup\">\n" +
       "  <div class=\"ep-box\">\n" +
       "    <button class=\"ep-close\" onclick=\"closeExit()\">&times;</button>\n" +
-      "    <div class=\"ep-emoji\">☕</div>\n" +
-      "    <div class=\"ep-title\">WAIT — DON'T MISS THE GOOD STUFF</div>\n" +
+      "    <img src=\"/logo.webp\" alt=\"Koffee Review\" style=\"width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(230,192,115,0.3);margin-bottom:12px\">\n" +
+      "    <div class=\"ep-title\">DON'T MISS THE GOOD STUFF</div>\n" +
       "    <div class=\"ep-sub\">Get our weekly email: new reviews, score updates &amp; hidden gems before anyone else.</div>\n" +
       "    <div class=\"ep-row\">\n" +
       "      <input type=\"email\" class=\"ep-input\" id=\"ep-email\" placeholder=\"your@email.com\" onkeydown=\"if(event.key==='Enter')subExit()\" />\n" +
