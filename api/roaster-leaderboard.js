@@ -175,6 +175,23 @@ export default async function handler(req,res){
     +'.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.fb{padding:6px 14px;border-radius:22px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:rgba(255,255,255,0.45);font-size:11px;cursor:pointer;font-family:inherit;transition:all 0.2s;font-weight:500}.fb:hover{border-color:rgba(230,192,115,0.25);color:#E6C073}.fb.on{background:linear-gradient(135deg,rgba(230,192,115,0.15),rgba(230,192,115,0.05));border-color:rgba(230,192,115,0.3);color:#E6C073}'
     +'.rc{margin-bottom:10px}'
     +'.faq{margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.04)}.faq-t{font-family:"Bebas Neue",sans-serif;font-size:14px;letter-spacing:4px;color:#E6C073;margin-bottom:12px}.fi{margin-bottom:6px;border:1px solid rgba(255,255,255,0.06);border-radius:10px;overflow:hidden}.fi[open]{border-color:rgba(230,192,115,0.2)}.fq{padding:12px 14px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;list-style:none}.fq::-webkit-details-marker{display:none}.fq::after{content:"+";color:#E6C073;font-size:14px;float:right}.fi[open] .fq::after{content:"-"}.fa{padding:0 14px 12px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.7}'
+    +'.email-card{padding:20px 24px;background:rgba(230,192,115,0.04);border:1px solid rgba(230,192,115,0.12);border-radius:16px;margin:28px 0}'
+    +'.email-card .ec-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}'
+    +'.email-card .ec-title{font-family:Bebas Neue,sans-serif;font-size:11px;letter-spacing:3px;color:#E6C073}'
+    +'.email-card .ec-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px;line-height:1.5}'
+    +'.email-card .ec-badge{font-size:8px;letter-spacing:2px;color:#0d0d0f;background:linear-gradient(135deg,#c8a96e,#E6C073);padding:3px 10px;border-radius:5px;font-weight:700;white-space:nowrap;margin-left:10px;flex-shrink:0}'
+    +'.email-card .ec-row{display:flex;gap:6px}'
+    +'.email-card .ec-input{flex:1;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:12px;outline:none;font-family:DM Sans,sans-serif;min-width:0;transition:border 0.2s}'
+    +'.email-card .ec-btn{padding:10px 18px;border-radius:8px;background:linear-gradient(135deg,#c8a96e,#f5e6c8);border:none;color:#0a0a0a;font-size:11px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif;white-space:nowrap}'
+    +'.email-card .ec-fine{font-size:9px;color:rgba(255,255,255,0.2);margin-top:6px}'
+    +'#exit-popup{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);align-items:center;justify-content:center}'
+    +'#exit-popup.show{display:flex}'
+    +'.ep-box{background:#111;border:1px solid rgba(230,192,115,0.3);border-radius:20px;padding:32px 28px;max-width:420px;width:90%;text-align:center;position:relative;animation:epSlide 0.3s ease}'
+    +'@keyframes epSlide{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}'
+    +'.ep-close{position:absolute;top:12px;right:16px;background:none;border:none;color:rgba(255,255,255,0.3);font-size:20px;cursor:pointer}'
+    +'.ep-row{display:flex;gap:6px;max-width:320px;margin:0 auto}'
+    +'.ep-input{flex:1;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:13px;outline:none;font-family:DM Sans,sans-serif}'
+    +'.ep-btn{padding:11px 20px;border-radius:10px;background:linear-gradient(135deg,#c8a96e,#f5e6c8);border:none;color:#0a0a0a;font-size:12px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif}'
     +'.ft{margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:rgba(255,255,255,0.35)}.ft a{color:rgba(255,255,255,0.5);text-decoration:none;margin:0 8px}'
     +'.intro{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.8;margin-bottom:20px;max-width:600px}'
     +'@media(max-width:600px){.hero h1{font-size:26px}.stats{max-width:100%;flex-wrap:wrap}.stat{min-width:33%}}'
@@ -237,6 +254,12 @@ export default async function handler(req,res){
     +'<details class="fi"><summary class="fq">Why are some roasters not ranked?</summary><div class="fa">Roasters need at least 2 reviewed cafes to appear in the main leaderboard. Single-cafe roasters are listed separately — as we review more cafes, they\'ll move into the ranked table.</div></details>'
     +'</div>'
 
+    // Email card
+    +'<div class="email-card" id="email-card"><div class="ec-head"><div><div class="ec-title">WEEKLY COFFEE INTEL</div><div class="ec-sub"><strong style="color:rgba(255,255,255,0.7)">Know before you go</strong> &mdash; new reviews, score changes &amp; hidden gems.</div></div><span class="ec-badge">WEEKLY</span></div><div class="ec-row" id="email-row"><input type="email" class="ec-input" id="email-input" placeholder="your@email.com" onkeydown="if(event.key===\'Enter\')subEmail()"><button class="ec-btn" id="email-btn" onclick="subEmail()">Notify Me</button></div><div class="ec-fine">&#128274; No spam &middot; Unsubscribe any time</div></div>'
+
+    // Exit-intent popup
+    +'<div id="exit-popup"><div class="ep-box"><button class="ep-close" onclick="closeExit()">&times;</button><img src="/logo.webp" alt="Koffee Review" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(230,192,115,0.3);margin-bottom:12px"><div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:2px;color:#E6C073;margin-bottom:6px">DON\'T MISS THE GOOD STUFF</div><div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:16px">Get our weekly email: new reviews, score updates &amp; hidden gems before anyone else.</div><div class="ep-row"><input type="email" class="ep-input" id="ep-email" placeholder="your@email.com" onkeydown="if(event.key===\'Enter\')subExit()"><button class="ep-btn" onclick="subExit()">I\'m In</button></div><div style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:8px">&#128274; No spam &middot; Unsubscribe any time</div></div></div>'
+
     // Footer
     +'<footer class="ft"><a href="/">Home</a><a href="/map">Map</a><a href="/compare">Compare</a><a href="/blog">Blog</a><a href="/leaderboard">Leaderboard</a><div style="margin-top:8px">&copy; 2026 Koffee Review &middot; koffeereview.com.au</div></footer>'
 
@@ -252,6 +275,10 @@ export default async function handler(req,res){
     +'var btns=document.querySelectorAll(".fb");btns.forEach(function(b){b.classList.remove("on");});'
     +'event.target.classList.add("on");'
     +'}'
+    +'function subEmail(){var i=document.getElementById("email-input"),b=document.getElementById("email-btn"),e=(i.value||"").trim();if(!e||e.indexOf("@")===-1){i.style.borderColor="rgba(248,113,113,0.5)";return;}b.textContent="...";b.style.opacity="0.6";fetch("https://script.google.com/macros/s/AKfycbwUf8FChUmnvnUrdvmRZRZV0YhgFZocNHw36RXb5xep1eZIKaKwS-Fx1vKoiyE4aa-9/exec",{method:"POST",body:JSON.stringify({email:e,source:"roaster-leaderboard",ts:new Date().toISOString()})}).catch(function(){});document.getElementById("email-card").innerHTML=\'<div style="text-align:center;padding:6px 0"><div style="font-size:16px;color:#4ade80;margin-bottom:4px">\\u2713</div><div style="font-size:13px;font-weight:600;color:#fff">You are in.</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px">Weekly coffee intel incoming.</div></div>\';try{localStorage.setItem("kr_sub","1")}catch(x){}}'
+    +'function subExit(){var i=document.getElementById("ep-email"),e=(i.value||"").trim();if(!e||e.indexOf("@")===-1){i.style.borderColor="rgba(248,113,113,0.5)";return;}fetch("https://script.google.com/macros/s/AKfycbwUf8FChUmnvnUrdvmRZRZV0YhgFZocNHw36RXb5xep1eZIKaKwS-Fx1vKoiyE4aa-9/exec",{method:"POST",body:JSON.stringify({email:e,source:"roaster-leaderboard-exit",ts:new Date().toISOString()})}).catch(function(){});document.querySelector(".ep-box").innerHTML=\'<div style="padding:20px;text-align:center"><div style="font-size:28px;margin-bottom:8px">\\u2615</div><div style="font-family:Bebas Neue,sans-serif;font-size:20px;color:#4ade80;letter-spacing:2px">YOU ARE IN</div><div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px">First drop lands Monday.</div></div>\';try{localStorage.setItem("kr_sub","1");localStorage.setItem("kr_exit","1")}catch(x){}setTimeout(function(){closeExit()},2000);}'
+    +'function closeExit(){document.getElementById("exit-popup").classList.remove("show");try{localStorage.setItem("kr_exit","1")}catch(x){}}'
+    +'document.addEventListener("mouseleave",function(e){if(e.clientY>0)return;try{if(localStorage.getItem("kr_exit")||localStorage.getItem("kr_sub"))return}catch(x){}document.getElementById("exit-popup").classList.add("show");});'
     +'<\/script>'
 
     +'</div></body></html>';
