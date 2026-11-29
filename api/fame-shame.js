@@ -176,6 +176,23 @@ export default async function handler(req,res){
     +'.ff-text{font-size:13px;color:rgba(255,255,255,0.6)}.ff-text span{color:#E6C073;font-weight:700}.ff-text .red{color:#f87171}'
 
     // Footer
+    +'.email-card{padding:20px 24px;background:rgba(230,192,115,0.04);border:1px solid rgba(230,192,115,0.12);border-radius:16px;margin:28px 0}'
+    +'.email-card .ec-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}'
+    +'.email-card .ec-title{font-family:Bebas Neue,sans-serif;font-size:11px;letter-spacing:3px;color:#E6C073}'
+    +'.email-card .ec-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px;line-height:1.5}'
+    +'.email-card .ec-badge{font-size:8px;letter-spacing:2px;color:#0d0d0f;background:linear-gradient(135deg,#c8a96e,#E6C073);padding:3px 10px;border-radius:5px;font-weight:700;white-space:nowrap;margin-left:10px;flex-shrink:0}'
+    +'.email-card .ec-row{display:flex;gap:6px}'
+    +'.email-card .ec-input{flex:1;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#fff;font-size:12px;outline:none;font-family:DM Sans,sans-serif;min-width:0;transition:border 0.2s}'
+    +'.email-card .ec-btn{padding:10px 18px;border-radius:8px;background:linear-gradient(135deg,#c8a96e,#f5e6c8);border:none;color:#0a0a0a;font-size:11px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif;white-space:nowrap}'
+    +'.email-card .ec-fine{font-size:9px;color:rgba(255,255,255,0.2);margin-top:6px}'
+    +'#exit-popup{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);align-items:center;justify-content:center}'
+    +'#exit-popup.show{display:flex}'
+    +'.ep-box{background:#111;border:1px solid rgba(230,192,115,0.3);border-radius:20px;padding:32px 28px;max-width:420px;width:90%;text-align:center;position:relative;animation:epSlide 0.3s ease}'
+    +'@keyframes epSlide{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}'
+    +'.ep-close{position:absolute;top:12px;right:16px;background:none;border:none;color:rgba(255,255,255,0.3);font-size:20px;cursor:pointer}'
+    +'.ep-row{display:flex;gap:6px;max-width:320px;margin:0 auto}'
+    +'.ep-input{flex:1;padding:11px 14px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:13px;outline:none;font-family:DM Sans,sans-serif}'
+    +'.ep-btn{padding:11px 20px;border-radius:10px;background:linear-gradient(135deg,#c8a96e,#f5e6c8);border:none;color:#0a0a0a;font-size:12px;font-weight:700;cursor:pointer;font-family:DM Sans,sans-serif}'
     +'.ft{margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:rgba(255,255,255,0.35)}.ft a{color:rgba(255,255,255,0.5);text-decoration:none;margin:0 8px}'
 
     // Mobile
@@ -261,10 +278,16 @@ export default async function handler(req,res){
     +'<a href="/" style="display:inline-block;padding:12px 32px;border-radius:30px;background:linear-gradient(135deg,rgba(230,192,115,0.2),rgba(230,192,115,0.08));border:1px solid rgba(230,192,115,0.3);color:#E6C073;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:1px;transition:all 0.2s" onmouseover="this.style.background=\'linear-gradient(135deg,rgba(230,192,115,0.3),rgba(230,192,115,0.12))\'" onmouseout="this.style.background=\'linear-gradient(135deg,rgba(230,192,115,0.2),rgba(230,192,115,0.08))\'">SUGGEST A CAFE →</a>'
     +'</div>'
 
+    // Email card
+    +'<div class="email-card" id="email-card"><div class="ec-head"><div><div class="ec-title">WEEKLY COFFEE INTEL</div><div class="ec-sub"><strong style="color:rgba(255,255,255,0.7)">Know before you go</strong> &mdash; new reviews, score changes &amp; hidden gems.</div></div><span class="ec-badge">WEEKLY</span></div><div class="ec-row" id="email-row"><input type="email" class="ec-input" id="email-input" placeholder="your@email.com" onkeydown="if(event.key===\'Enter\')subEmail()"><button class="ec-btn" id="email-btn" onclick="subEmail()">Notify Me</button></div><div class="ec-fine">&#128274; No spam &middot; Unsubscribe any time</div></div>'
+
+    // Exit-intent popup
+    +'<div id="exit-popup"><div class="ep-box"><button class="ep-close" onclick="closeExit()">&times;</button><img src="/logo.webp" alt="Koffee Review" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(230,192,115,0.3);margin-bottom:12px"><div style="font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:2px;color:#E6C073;margin-bottom:6px">DON\'T MISS THE GOOD STUFF</div><div style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:16px">Get our weekly email: new reviews, score updates &amp; hidden gems before anyone else.</div><div class="ep-row"><input type="email" class="ep-input" id="ep-email" placeholder="your@email.com" onkeydown="if(event.key===\'Enter\')subExit()"><button class="ep-btn" onclick="subExit()">I\'m In</button></div><div style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:8px">&#128274; No spam &middot; Unsubscribe any time</div></div></div>'
+
     // Footer
     +'<footer class="ft"><a href="/">Home</a><a href="/leaderboard">Leaderboard</a><a href="/roaster-leaderboard">Roasters</a><a href="/map">Map</a><a href="/blog">Blog</a><div style="margin-top:8px">&copy; 2026 Koffee Review &middot; koffeereview.com.au</div></footer>'
 
-    // Tab switching script
+    // Tab switching + email + exit-intent script
     +'<script>'
     +'function showView(v){'
     +'document.getElementById("view-both").style.display=v==="both"?"block":"none";'
@@ -274,6 +297,10 @@ export default async function handler(req,res){
     +'document.getElementById("tab-fame").className="tab"+(v==="fame"?" on-fame":"");'
     +'document.getElementById("tab-shame").className="tab"+(v==="shame"?" on-shame":"");'
     +'}'
+    +'function subEmail(){var i=document.getElementById("email-input"),b=document.getElementById("email-btn"),e=(i.value||"").trim();if(!e||e.indexOf("@")===-1){i.style.borderColor="rgba(248,113,113,0.5)";return;}b.textContent="...";b.style.opacity="0.6";fetch("https://script.google.com/macros/s/AKfycbwUf8FChUmnvnUrdvmRZRZV0YhgFZocNHw36RXb5xep1eZIKaKwS-Fx1vKoiyE4aa-9/exec",{method:"POST",body:JSON.stringify({email:e,source:"fame-shame",ts:new Date().toISOString()})}).catch(function(){});document.getElementById("email-card").innerHTML=\'<div style="text-align:center;padding:6px 0"><div style="font-size:16px;color:#4ade80;margin-bottom:4px">\\u2713</div><div style="font-size:13px;font-weight:600;color:#fff">You are in.</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px">Weekly coffee intel incoming.</div></div>\';try{localStorage.setItem("kr_sub","1")}catch(x){}}'
+    +'function subExit(){var i=document.getElementById("ep-email"),e=(i.value||"").trim();if(!e||e.indexOf("@")===-1){i.style.borderColor="rgba(248,113,113,0.5)";return;}fetch("https://script.google.com/macros/s/AKfycbwUf8FChUmnvnUrdvmRZRZV0YhgFZocNHw36RXb5xep1eZIKaKwS-Fx1vKoiyE4aa-9/exec",{method:"POST",body:JSON.stringify({email:e,source:"fame-shame-exit",ts:new Date().toISOString()})}).catch(function(){});document.querySelector(".ep-box").innerHTML=\'<div style="padding:20px;text-align:center"><div style="font-size:28px;margin-bottom:8px">\\u2615</div><div style="font-family:Bebas Neue,sans-serif;font-size:20px;color:#4ade80;letter-spacing:2px">YOU ARE IN</div><div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:6px">First drop lands Monday.</div></div>\';try{localStorage.setItem("kr_sub","1");localStorage.setItem("kr_exit","1")}catch(x){}setTimeout(function(){closeExit()},2000);}'
+    +'function closeExit(){document.getElementById("exit-popup").classList.remove("show");try{localStorage.setItem("kr_exit","1")}catch(x){}}'
+    +'document.addEventListener("mouseleave",function(e){if(e.clientY>0)return;try{if(localStorage.getItem("kr_exit")||localStorage.getItem("kr_sub"))return}catch(x){}document.getElementById("exit-popup").classList.add("show");});'
     +'<\/script>'
 
     +'</div></body></html>';
