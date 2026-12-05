@@ -58,25 +58,30 @@ export default async function handler(req,res){
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0a0a0c;color:#f0f0f0;font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-.c{max-width:720px;margin:0 auto;padding:0 20px 60px}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.hero-wrap{position:relative;overflow:hidden;border-bottom:1px solid rgba(212,175,96,0.1)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(45,212,191,0.06),transparent 70%),radial-gradient(ellipse 50% 80% at 80% 20%,rgba(212,175,96,0.05),transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(212,175,96,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,96,0.03) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,black 20%,transparent 80%)}
+.c{max-width:720px;margin:0 auto;padding:0 20px 60px;position:relative}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .nav-logo img{width:34px;height:34px;border-radius:50%;border:1px solid rgba(230,192,115,0.2)}
 .nav-logo span{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;color:#d4af60}
 .nav-links a{font-size:12px;color:rgba(255,255,255,0.45);text-decoration:none;margin-left:16px}
-.bread{font-size:11px;color:rgba(255,255,255,0.3);padding:14px 0}
+.bread{font-size:11px;color:rgba(255,255,255,0.3);padding:8px 0 0}
 .bread a{color:rgba(212,175,96,0.5);text-decoration:none}
-.hero{padding:20px 0 32px}
-.hero-label{font-size:10px;letter-spacing:5px;color:rgba(212,175,96,0.5);margin-bottom:12px;font-weight:600}
-.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,8vw,48px);letter-spacing:3px;color:#fff;margin-bottom:8px;line-height:1.1}
-.hero p{font-size:14px;color:rgba(255,255,255,0.4);line-height:1.6}
-.key-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:28px 0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.07)}
-.ks{text-align:center;padding:18px 6px;background:#0a0a0c}
-.ks-n{font-family:'Bebas Neue',sans-serif;font-size:24px;color:#d4af60;line-height:1}
-.ks-l{font-size:7px;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-top:5px;font-weight:500}
+.hero{text-align:center;padding:28px 0 40px;position:relative}
+.hero-logo{width:72px;height:72px;border-radius:50%;border:2px solid rgba(212,175,96,0.25);margin:0 auto 18px;box-shadow:0 0 40px rgba(212,175,96,0.1),0 0 80px rgba(212,175,96,0.05)}
+.hero-eyebrow{font-size:10px;letter-spacing:5px;color:rgba(212,175,96,0.5);margin-bottom:12px;font-weight:600}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,8vw,48px);letter-spacing:3px;color:#fff;margin-bottom:10px;line-height:1.1}
+.hero-sub{font-size:15px;color:rgba(255,255,255,0.45);line-height:1.7;max-width:520px;margin:0 auto}
+.hero-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,#d4af60,transparent);margin:18px auto 0}
+.key-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:28px 0;border-radius:16px;overflow:hidden;background:rgba(212,175,96,0.08);border:1px solid rgba(212,175,96,0.12)}
+.ks{text-align:center;padding:22px 6px;background:#0a0a0c}
+.ks-n{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#d4af60;line-height:1}
+.ks-l{font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-top:6px;font-weight:500}
 h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;margin:36px 0 12px}
 .h2-sub{font-size:13px;color:rgba(255,255,255,0.35);margin-bottom:16px}
-.rank-card{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px 16px;margin-bottom:8px;transition:all 0.15s;text-decoration:none;color:inherit}
+.rank-card{display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 16px;margin-bottom:8px;transition:all 0.2s;text-decoration:none;color:inherit}
 .rank-card:hover{border-color:rgba(212,175,96,0.25);background:rgba(255,255,255,0.05)}
 .rank-pos{font-family:'Bebas Neue',sans-serif;font-size:22px;color:rgba(255,255,255,0.15);width:28px;text-align:center;flex-shrink:0}
 .rank-card:nth-child(-n+3) .rank-pos{color:rgba(212,175,96,0.5)}
@@ -91,7 +96,8 @@ h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#
 .sub-table td{font-size:13px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.6)}
 .sub-table td:first-child{color:#fff;font-weight:600}
 .sub-table tr:hover td{background:rgba(255,255,255,0.02)}
-.finding{background:linear-gradient(135deg,rgba(212,175,96,0.06),rgba(212,175,96,0.02));border:1px solid rgba(212,175,96,0.15);border-radius:16px;padding:24px;margin:28px 0}
+.finding{background:linear-gradient(145deg,rgba(212,175,96,0.06),rgba(212,175,96,0.02));border:1px solid rgba(212,175,96,0.15);border-radius:20px;padding:28px;margin:28px 0;position:relative;overflow:hidden}
+.finding::before{content:"";position:absolute;top:-1px;left:28px;right:28px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,96,0.3),transparent)}
 .finding-label{font-size:10px;letter-spacing:3px;color:rgba(212,175,96,0.5);font-weight:600;margin-bottom:10px}
 .finding-text{font-size:17px;color:#fff;font-weight:700;line-height:1.5}
 .finding-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-top:8px;line-height:1.5}
@@ -101,7 +107,7 @@ h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#
 .related a:last-child{border-bottom:none}
 .related a:hover{color:#d4af60}
 .related a span{color:rgba(255,255,255,0.2);margin-right:8px}
-.method{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:24px;margin-top:28px}
+.method{background:linear-gradient(145deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:28px;margin-top:28px}
 .method h3{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#fff;margin-bottom:10px}
 .method p{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.7}
 .cite{background:rgba(212,175,96,0.04);border:1px solid rgba(212,175,96,0.12);border-radius:14px;padding:18px;margin-top:20px}
@@ -110,14 +116,23 @@ h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#
 .ft{margin-top:40px;padding:20px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:rgba(255,255,255,0.25)}
 .ft a{color:rgba(255,255,255,0.4);text-decoration:none;margin:0 10px}
 @media(max-width:420px){.key-stat{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><div class="c">
+</style></head><body>
+<div class="hero-wrap">
+<div class="hero-bg"></div>
+<div class="hero-grid"></div>
+<div class="c">
 <nav class="nav"><a href="/" class="nav-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></a><div class="nav-links"><a href="/intelligence">Intelligence</a><a href="/explore">Explore</a></div></nav>
 <div class="bread"><a href="/intelligence">Intelligence</a> › Roaster Rankings</div>
 <div class="hero">
-<div class="hero-label">ANALYSIS · LIVE DATA</div>
+<img src="/logo.webp" alt="Koffee Review" class="hero-logo">
+<div class="hero-eyebrow">ANALYSIS · LIVE DATA</div>
 <h1>ROASTER PERFORMANCE RANKINGS</h1>
-<p>Which coffee roasters produce the highest-scoring cafes? ${totalRoasters} roasters ranked by the average score of cafes using their beans.</p>
+<p class="hero-sub">Which coffee roasters produce the highest-scoring cafes? ${totalRoasters} roasters ranked by the average score of cafes using their beans.</p>
+<div class="hero-line"></div>
 </div>
+</div>
+</div>
+<div class="c">
 <div class="key-stat">
 <div class="ks"><div class="ks-n">${totalRoasters}</div><div class="ks-l">ROASTERS RANKED</div></div>
 <div class="ks"><div class="ks-n">${cafesWithRoaster}</div><div class="ks-l">CAFES WITH DATA</div></div>
