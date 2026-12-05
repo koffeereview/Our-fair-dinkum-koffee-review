@@ -83,6 +83,49 @@ body{background:#060608;color:#f0f0f0;font-family:Inter,sans-serif;-webkit-font-
 .link-white:hover{background:rgba(255,255,255,0.05)}
 .ft{margin-top:32px;padding:20px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:rgba(255,255,255,0.25)}
 .ft a{color:rgba(255,255,255,0.4);text-decoration:none;margin:0 10px}
+.share-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(212,175,96,0.12),rgba(212,175,96,0.04));border:1px solid rgba(212,175,96,0.3);color:#d4af60;font-family:Inter,sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.2s;margin-bottom:20px}
+.share-btn:hover{background:linear-gradient(135deg,rgba(212,175,96,0.2),rgba(212,175,96,0.08));border-color:rgba(212,175,96,0.5);transform:translateY(-1px)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.show{display:block}
+.ov-inner{max-width:480px;margin:0 auto;padding:20px 20px 40px}
+.ov-head{display:flex;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:0;background:rgba(0,0,0,0.95);z-index:2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ov-title{font-family:Bebas Neue,sans-serif;font-size:24px;letter-spacing:2px;color:#fff}
+.ov-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ov-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:20px}
+.ov-count{color:#d4af60;font-weight:700}
+.pick-card{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+.pick-card:hover{background:rgba(255,255,255,0.06)}
+.pick-card.selected{border-color:rgba(212,175,96,0.5);background:rgba(212,175,96,0.08)}
+.pick-num{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(255,255,255,0.2);flex-shrink:0;transition:all 0.15s}
+.pick-card.selected .pick-num{border-color:#d4af60;background:#d4af60;color:#060608}
+.gen-btn{display:block;width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,#d4af60,#b8922e);border:none;color:#060608;font-family:Inter,sans-serif;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:0.5px;margin-top:16px;transition:all 0.2s}
+.gen-btn:disabled{opacity:0.3;cursor:not-allowed}
+.gen-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(212,175,96,0.3)}
+.share-card-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:2000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px}
+.share-card-wrap.show{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12px}
+.share-hint{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:12px;text-align:center}
+.share-card{width:360px;max-width:100%;background:#0a0a0c;border:2px solid rgba(212,175,96,0.35);border-radius:20px;padding:32px 28px;position:relative;overflow:hidden}
+.share-card::before{content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(212,175,96,0.08),transparent);border-radius:50%}
+.share-card::after{content:"";position:absolute;bottom:-30px;left:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(212,175,96,0.05),transparent);border-radius:50%}
+.sc-logo{display:flex;align-items:center;gap:8px;margin-bottom:24px;position:relative;z-index:1}
+.sc-logo img{width:28px;height:28px;border-radius:50%;border:1px solid rgba(212,175,96,0.3)}
+.sc-logo span{font-family:Bebas Neue,sans-serif;font-size:13px;letter-spacing:4px;color:#d4af60}
+.sc-heading{font-family:Bebas Neue,sans-serif;font-size:32px;letter-spacing:3px;color:#fff;margin-bottom:4px;position:relative;z-index:1}
+.sc-sub{font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:24px;position:relative;z-index:1}
+.sc-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.05);position:relative;z-index:1}
+.sc-item:last-child{border-bottom:none}
+.sc-rank{font-family:Bebas Neue,sans-serif;font-size:22px;color:rgba(212,175,96,0.4);width:24px;text-align:center}
+.sc-ring{width:40px;height:40px;border-radius:50%;border:2.5px solid;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-score{font-family:Bebas Neue,sans-serif;font-size:16px}
+.sc-name{font-size:14px;font-weight:700;color:#fff}
+.sc-loc{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+.sc-footer{display:flex;align-items:center;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);position:relative;z-index:1}
+.sc-url{font-size:11px;color:rgba(212,175,96,0.5);letter-spacing:1px;font-weight:600}
+.sc-tag{font-size:10px;color:rgba(255,255,255,0.25);letter-spacing:0.5px}
+.share-actions{display:flex;gap:10px;margin-top:16px}
+.sa-btn{flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:#fff;font-family:Inter,sans-serif;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all 0.15s}
+.sa-btn:hover{background:rgba(255,255,255,0.1)}
+.sa-btn.gold{border-color:rgba(212,175,96,0.3);background:rgba(212,175,96,0.1);color:#d4af60}
 </style></head><body><div class="c">
 <nav class="nav"><a href="/" class="nav-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></a><div class="nav-links"><a href="/find-my-coffee">Find My Coffee</a><a href="/explore">Explore</a></div></nav>
 <div class="hero"><div class="hero-label">YOUR JOURNEY</div><h1>Koffee Passport</h1><p>Track. Explore. Return.</p></div>
@@ -92,6 +135,7 @@ body{background:#060608;color:#f0f0f0;font-family:Inter,sans-serif;-webkit-font-
 <div class="stat" onclick="showTab(2)"><div class="stat-num" style="color:#2dd4bf" id="returnCount">0</div><div class="stat-label">WOULD RETURN</div></div>
 </div>
 <div class="progress-card"><div class="progress-top"><div class="progress-title">Must Visit Progress</div><div class="progress-count" id="mvProgress">0 / ${mustVisitSlugs.length}</div></div><div class="bar"><div class="bar-fill" id="mvBar" style="width:0%"></div></div></div>
+<button class="share-btn" onclick="openSharePicker()" id="shareBtn" style="display:none">✨ Share My Top 5 Cafes</button>
 <div class="tabs"><button class="tab active" onclick="showTab(0)">Want to Try</button><button class="tab" onclick="showTab(1)">Visited</button><button class="tab" onclick="showTab(2)">Would Return</button><button class="tab" onclick="showTab(3)">Trails</button></div>
 <div id="panel0"></div><div id="panel1" style="display:none"></div><div id="panel2" style="display:none"></div><div id="panel3" style="display:none"></div>
 <div style="margin-top:24px">
@@ -100,6 +144,22 @@ body{background:#060608;color:#f0f0f0;font-family:Inter,sans-serif;-webkit-font-
 <a href="/explore" class="link-card link-white">Explore Koffee Review<span>&rarr;</span></a>
 </div>
 <footer class="ft"><a href="/explore">Explore</a><a href="/leaderboard">Leaderboard</a><a href="/blog">Blog</a></footer>
+</div>
+<div class="overlay" id="pickOverlay">
+<div class="ov-inner">
+<div class="ov-head"><div class="ov-title">PICK YOUR TOP 5</div><button class="ov-close" onclick="closePicker()">&times;</button></div>
+<div class="ov-sub">Tap up to <span class="ov-count">5</span> cafes from your lists. Order matters — first pick = #1.</div>
+<div id="pickList"></div>
+<button class="gen-btn" id="genBtn" disabled onclick="generateCard()">Generate Shareable Card</button>
+</div>
+</div>
+<div class="share-card-wrap" id="shareCardWrap">
+<div class="share-hint">📱 Screenshot this card to share on socials!</div>
+<div class="share-card" id="shareCard"></div>
+<div class="share-actions">
+<button class="sa-btn" onclick="closeShareCard()">Close</button>
+<button class="sa-btn gold" onclick="pickAgain()">Pick Again</button>
+</div>
 </div>
 <script>
 var CM=${JSON.stringify(cafeMap)};
@@ -135,6 +195,100 @@ renderList(saved,"panel0","No cafes saved yet.<br>Tap \u2661 Save on any review 
 renderList(visited,"panel1","No visits logged yet.<br>Tap \u25CB Been here on any review page.");
 renderList(wouldReturn,"panel2","No cafes marked yet.<br>After visiting, mark ones you\u2019d return to.");
 renderTrails();
+
+// SHARE MY TOP 5
+var allSlugs=[];var seen={};
+[].concat(visited,wouldReturn,saved).forEach(function(s){if(!seen[s]){seen[s]=true;allSlugs.push(s);}});
+if(allSlugs.length>=1)document.getElementById("shareBtn").style.display="flex";
+
+var picked=[];
+
+function openSharePicker(){
+picked=[];
+var html="";
+allSlugs.forEach(function(slug){
+var c=CM[slug];
+if(!c){var keys=Object.keys(CM);for(var k=0;k<keys.length;k++){if(keys[k].indexOf(slug)!==-1||slug.indexOf(keys[k])!==-1){c=CM[keys[k]];slug=keys[k];break;}}}
+var name=c?c.n:slug.replace(/-/g," ").replace(/\\b\\w/g,function(l){return l.toUpperCase();});
+var sub=c?(c.s+", "+c.c):"";
+var score=c?c.sc.toFixed(1):"";
+var col=c?gc(c.sc):"rgba(255,255,255,0.3)";
+html+='<div class="pick-card" data-slug="'+slug+'" onclick="togglePick(this,\\''+slug+'\\')">';
+html+='<div class="pick-num"></div>';
+if(c)html+='<div class="score-ring" style="border-color:'+col+'"><span class="score-num" style="color:'+col+'">'+score+'</span></div>';
+html+='<div style="flex:1;min-width:0"><div class="cafe-name">'+name+'</div>';
+if(sub)html+='<div class="cafe-sub">'+sub+'</div>';
+html+='</div></div>';
+});
+document.getElementById("pickList").innerHTML=html;
+document.getElementById("genBtn").disabled=true;
+document.getElementById("genBtn").textContent="Generate Shareable Card";
+document.getElementById("pickOverlay").classList.add("show");
+document.body.style.overflow="hidden";
+}
+
+function closePicker(){
+document.getElementById("pickOverlay").classList.remove("show");
+document.body.style.overflow="";
+}
+
+function togglePick(el,slug){
+var idx=picked.indexOf(slug);
+if(idx!==-1){
+picked.splice(idx,1);
+el.classList.remove("selected");
+el.querySelector(".pick-num").textContent="";
+}else{
+if(picked.length>=5)return;
+picked.push(slug);
+el.classList.add("selected");
+el.querySelector(".pick-num").textContent=picked.length;
+}
+// renumber all selected
+document.querySelectorAll(".pick-card.selected").forEach(function(card){
+var s=card.getAttribute("data-slug");
+var pos=picked.indexOf(s);
+card.querySelector(".pick-num").textContent=pos+1;
+});
+var btn=document.getElementById("genBtn");
+btn.disabled=picked.length===0;
+btn.textContent=picked.length>0?"Generate Card ("+picked.length+"/5)":"Generate Shareable Card";
+}
+
+function generateCard(){
+var html='<div class="sc-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></div>';
+html+='<div class="sc-heading">MY TOP '+picked.length+' CAF\\xc9S</div>';
+html+='<div class="sc-sub">Curated from my Koffee Passport</div>';
+picked.forEach(function(slug,i){
+var c=CM[slug];
+if(!c){var keys=Object.keys(CM);for(var k=0;k<keys.length;k++){if(keys[k].indexOf(slug)!==-1||slug.indexOf(keys[k])!==-1){c=CM[keys[k]];break;}}}
+var name=c?c.n:slug.replace(/-/g," ").replace(/\\b\\w/g,function(l){return l.toUpperCase();});
+var sub=c?(c.s+", "+c.c):"";
+var score=c?c.sc.toFixed(1):"?";
+var col=c?gc(c.sc):"rgba(255,255,255,0.3)";
+html+='<div class="sc-item">';
+html+='<div class="sc-rank">'+(i+1)+'</div>';
+html+='<div class="sc-ring" style="border-color:'+col+'"><span class="sc-score" style="color:'+col+'">'+score+'</span></div>';
+html+='<div style="flex:1;min-width:0"><div class="sc-name">'+name+'</div>';
+if(sub)html+='<div class="sc-loc">'+sub+'</div>';
+html+='</div></div>';
+});
+html+='<div class="sc-footer"><div class="sc-url">koffeereview.com.au</div><div class="sc-tag">#KoffeeReview</div></div>';
+document.getElementById("shareCard").innerHTML=html;
+closePicker();
+document.getElementById("shareCardWrap").classList.add("show");
+document.body.style.overflow="hidden";
+}
+
+function closeShareCard(){
+document.getElementById("shareCardWrap").classList.remove("show");
+document.body.style.overflow="";
+}
+
+function pickAgain(){
+closeShareCard();
+setTimeout(function(){openSharePicker();},200);
+}
 </script></body></html>`);
   }catch(e){res.status(500).send("Error: "+(e.message||"unknown"));}
 }
