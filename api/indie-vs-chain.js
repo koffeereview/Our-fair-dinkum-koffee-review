@@ -22,7 +22,7 @@ export default async function handler(req,res){
     var chain={count:0,totalScore:0,scores:[],totalPrice:0,priceCount:0,mustVisit:0,verdicts:{},topScore:0,topName:"",topSub:""};
     var chainCafes=[];var indieCafes=[];
 
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();var price=parseInt(p[pi])||0;var verdict=(p[vi]||"").trim();var ic=isChain(n);var bucket=ic?chain:indie;
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();var priceRaw=(p[pi]||"").trim();var price=(priceRaw.match(/\$/g)||[]).length||0;var verdict=(p[vi]||"").trim();var ic=isChain(n);var bucket=ic?chain:indie;
     bucket.count++;bucket.totalScore+=sc;bucket.scores.push(sc);if(sc>=7.5)bucket.mustVisit++;if(price>0){bucket.totalPrice+=price;bucket.priceCount++;}if(verdict){if(!bucket.verdicts[verdict])bucket.verdicts[verdict]=0;bucket.verdicts[verdict]++;}if(sc>bucket.topScore){bucket.topScore=sc;bucket.topName=n;bucket.topSub=sub;}
     var cafe={name:n,suburb:sub,score:sc,price:price};if(ic)chainCafes.push(cafe);else indieCafes.push(cafe);
     }catch(e){}}
