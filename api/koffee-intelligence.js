@@ -9,7 +9,7 @@ export default async function handler(req,res){
     var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
     var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),pi=h.indexOf("price");
     var total=0,withPrice=0,totalScore=0,suburbs={};
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;total++;totalScore+=sc;var sub=(p[si]||"").trim();if(sub&&!suburbs[sub])suburbs[sub]=true;var price=parseInt(p[pi])||0;if(price>0)withPrice++;}catch(e){}}
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;total++;totalScore+=sc;var sub=(p[si]||"").trim();if(sub&&!suburbs[sub])suburbs[sub]=true;var priceRaw=(p[pi]||"").trim();var price=(priceRaw.match(/\$/g)||[]).length||0;if(price>0)withPrice++;}catch(e){}}
     var suburbCount=Object.keys(suburbs).length;
     var avgScore=(total>0?(totalScore/total):0).toFixed(1);
 
