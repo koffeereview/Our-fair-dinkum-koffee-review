@@ -102,6 +102,40 @@ body{background:#0a0a0c;color:#f0f0f0;font-family:'DM Sans',sans-serif;-webkit-f
 <div class="rc-tags"><span class="rc-tag">Independent</span><span class="rc-tag">Chain Analysis</span><span class="rc-tag">Score Comparison</span></div>
 <div class="rc-arrow">›</div>
 </a>
+<a href="/roaster-rankings" class="report-card">
+<div class="rc-icon">☕</div>
+<div class="rc-title">ROASTER PERFORMANCE RANKINGS</div>
+<div class="rc-desc">Which coffee roasters produce the highest-scoring cafes? Average scores, consistency, reach, and must-visit rates across every roaster in our database.</div>
+<div class="rc-tags"><span class="rc-tag">Roaster Data</span><span class="rc-tag">Bean Quality</span><span class="rc-tag">Consistency</span></div>
+<div class="rc-arrow">›</div>
+</a>
+<div class="section-label" style="margin-top:32px">RELATED DEEP DIVES</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:28px">
+<a href="/blog/what-600-reviews-taught-us" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">What 600+ Reviews Taught Us</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+<a href="/blog/starbucks-vs-independent-brisbane" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Starbucks vs Independent</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+<a href="/blog/chain-vs-independent-coffee" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Chain vs Independent Coffee</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+<a href="/blog/roaster-rankings-best-cafes" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Roaster Rankings: Best Cafes</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+<a href="/blog/why-most-cafes-score-6" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">Why Most Cafes Score 6</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+<a href="/blog/science-behind-every-score" style="display:block;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;transition:all 0.15s">
+<div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">The Science Behind Every Score</div>
+<div style="font-size:11px;color:rgba(255,255,255,0.3)">Blog</div>
+</a>
+</div>
 <div class="method">
 <h2>METHODOLOGY</h2>
 <p>All Koffee Intelligence reports are generated from our live review database. Every cafe is visited anonymously, pays full price, and is scored on a consistent 10-point scale.</p>
