@@ -34,7 +34,7 @@ function renderCityPage(citySlug, cafes) {
 
   const title = "Best Coffee in "+cityName+" 2026 | "+cityCafes.length+"+ Cafés | Koffee Review";
   const desc = cityName+"'s best cafés reviewed and scored. "+cityCafes.length+"+ cafés rated with one latte and one double shot espresso. No sponsorships. Know before you go.";
-  const canonicalUrl = "https://koffeereview.com.au/city/"+citySlug;
+  const canonicalUrl = "https://koffeereview.com.au/best-coffee-"+citySlug;
 
   // ── NEW: ItemList schema with AggregateRating per café ──
   const itemListSchema = {"@context":"https://schema.org","@type":"ItemList","name":"Best Cafes in "+cityName,"numberOfItems":cityCafes.length,"itemListElement":cityCafes.slice(0,30).map(function(c,i){return{"@type":"ListItem","position":i+1,"item":{"@type":"CafeOrCoffeeShop","name":c.name,"url":"https://koffeereview.com.au/review/"+makeSlug(c.name,c.suburb),"address":{"@type":"PostalAddress","addressLocality":c.suburb,"addressRegion":stateShort,"addressCountry":"AU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":c.score.toFixed(1),"bestRating":"10","worstRating":"0","ratingCount":"1"}}};})};
