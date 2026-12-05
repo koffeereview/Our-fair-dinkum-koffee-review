@@ -71,21 +71,26 @@ export default async function handler(req,res){
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#0a0a0c;color:#f0f0f0;font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-.c{max-width:720px;margin:0 auto;padding:0 20px 60px}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.hero-wrap{position:relative;overflow:hidden;border-bottom:1px solid rgba(212,175,96,0.1)}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(248,113,113,0.06),transparent 70%),radial-gradient(ellipse 50% 80% at 20% 20%,rgba(74,222,128,0.04),transparent 60%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(212,175,96,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,96,0.03) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,black 20%,transparent 80%)}
+.c{max-width:720px;margin:0 auto;padding:0 20px 60px;position:relative}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .nav-logo img{width:34px;height:34px;border-radius:50%;border:1px solid rgba(230,192,115,0.2)}
 .nav-logo span{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;color:#d4af60}
 .nav-links a{font-size:12px;color:rgba(255,255,255,0.45);text-decoration:none;margin-left:16px}
-.bread{font-size:11px;color:rgba(255,255,255,0.3);padding:14px 0}
+.bread{font-size:11px;color:rgba(255,255,255,0.3);padding:8px 0 0}
 .bread a{color:rgba(212,175,96,0.5);text-decoration:none}
-.hero{padding:20px 0 32px}
-.hero-label{font-size:10px;letter-spacing:5px;color:rgba(212,175,96,0.5);margin-bottom:12px;font-weight:600}
-.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,8vw,48px);letter-spacing:3px;color:#fff;margin-bottom:8px;line-height:1.1}
-.hero p{font-size:14px;color:rgba(255,255,255,0.4);line-height:1.6}
+.hero{text-align:center;padding:28px 0 40px;position:relative}
+.hero-logo{width:72px;height:72px;border-radius:50%;border:2px solid rgba(212,175,96,0.25);margin:0 auto 18px;box-shadow:0 0 40px rgba(212,175,96,0.1),0 0 80px rgba(212,175,96,0.05)}
+.hero-eyebrow{font-size:10px;letter-spacing:5px;color:rgba(212,175,96,0.5);margin-bottom:12px;font-weight:600}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,8vw,48px);letter-spacing:3px;color:#fff;margin-bottom:10px;line-height:1.1}
+.hero-sub{font-size:15px;color:rgba(255,255,255,0.45);line-height:1.7;max-width:520px;margin:0 auto}
+.hero-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,#d4af60,transparent);margin:18px auto 0}
 h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;margin:36px 0 12px}
 .h2-sub{font-size:13px;color:rgba(255,255,255,0.35);margin-bottom:16px}
-.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin:28px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.08)}
+.versus{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin:28px 0;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.08)}
 .vs-side{padding:24px 20px;text-align:center}
 .vs-indie{background:rgba(78,173,128,0.06)}
 .vs-chain{background:rgba(248,113,113,0.06)}
@@ -97,7 +102,8 @@ h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#
 .stat-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;text-align:center}
 .stat-card-n{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1}
 .stat-card-l{font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,0.3);margin-top:5px;font-weight:500}
-.finding{background:linear-gradient(135deg,rgba(212,175,96,0.06),rgba(212,175,96,0.02));border:1px solid rgba(212,175,96,0.15);border-radius:16px;padding:24px;margin:28px 0}
+.finding{background:linear-gradient(145deg,rgba(212,175,96,0.06),rgba(212,175,96,0.02));border:1px solid rgba(212,175,96,0.15);border-radius:20px;padding:28px;margin:28px 0;position:relative;overflow:hidden}
+.finding::before{content:"";position:absolute;top:-1px;left:28px;right:28px;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,96,0.3),transparent)}
 .finding-label{font-size:10px;letter-spacing:3px;color:rgba(212,175,96,0.5);font-weight:600;margin-bottom:10px}
 .finding-text{font-size:17px;color:#fff;font-weight:700;line-height:1.5}
 .finding-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-top:8px;line-height:1.5}
@@ -126,14 +132,23 @@ h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:#
 .ft{margin-top:40px;padding:20px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center;font-size:11px;color:rgba(255,255,255,0.25)}
 .ft a{color:rgba(255,255,255,0.4);text-decoration:none;margin:0 10px}
 @media(max-width:500px){.versus{grid-template-columns:1fr;}.vs-mid{padding:12px;}}
-</style></head><body><div class="c">
+</style></head><body>
+<div class="hero-wrap">
+<div class="hero-bg"></div>
+<div class="hero-grid"></div>
+<div class="c">
 <nav class="nav"><a href="/" class="nav-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></a><div class="nav-links"><a href="/intelligence">Intelligence</a><a href="/explore">Explore</a></div></nav>
 <div class="bread"><a href="/intelligence">Intelligence</a> › Indie vs Chain</div>
 <div class="hero">
-<div class="hero-label">ANALYSIS · LIVE DATA</div>
+<img src="/logo.webp" alt="Koffee Review" class="hero-logo">
+<div class="hero-eyebrow">ANALYSIS · LIVE DATA</div>
 <h1>INDEPENDENT VS CHAIN</h1>
-<p>Do independent cafes actually serve better coffee than chains? We let the data speak. ${total} reviews analysed.</p>
+<p class="hero-sub">Do independent cafes actually serve better coffee than chains? We let the data speak. ${total} reviews analysed.</p>
+<div class="hero-line"></div>
 </div>
+</div>
+</div>
+<div class="c">
 
 <div class="versus">
 <div class="vs-side vs-indie">
