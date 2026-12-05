@@ -777,18 +777,23 @@ function renderHTML(cafe, allCafes) {
     var VOTE_API = "/api/votes";
     var CAFE_SLUG = "${slug}";
     var hasVoted = localStorage.getItem("vote_" + CAFE_SLUG);
+    var votedThisSession = false;
 
     function loadVotes() {
       fetch(VOTE_API + "?slug=" + encodeURIComponent(CAFE_SLUG))
         .then(function(r) { return r.json(); })
         .then(function(d) {
-          document.getElementById("upCount").textContent = d.up || 0;
-          document.getElementById("downCount").textContent = d.down || 0;
+          if (!votedThisSession) {
+            document.getElementById("upCount").textContent = d.up || 0;
+            document.getElementById("downCount").textContent = d.down || 0;
+          }
           applyVotedState();
         })
         .catch(function() {
-          document.getElementById("upCount").textContent = "0";
-          document.getElementById("downCount").textContent = "0";
+          if (!votedThisSession) {
+            document.getElementById("upCount").textContent = "0";
+            document.getElementById("downCount").textContent = "0";
+          }
           applyVotedState();
         });
     }
@@ -808,6 +813,7 @@ function renderHTML(cafe, allCafes) {
         return;
       }
       hasVoted = vote;
+      votedThisSession = true;
       localStorage.setItem("vote_" + CAFE_SLUG, vote);
       var el = document.getElementById(vote === "up" ? "upCount" : "downCount");
       var current = parseInt(el.textContent) || 0;
