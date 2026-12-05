@@ -16,7 +16,7 @@ export default async function handler(req,res){
     var suburbs={};
     var totalWithPrice=0;
 
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();var price=parseInt(p[pi])||0;
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();var priceRaw=(p[pi]||"").trim();var price=(priceRaw.match(/\$/g)||[]).length||0;
     if(price>=1&&price<=3){totalWithPrice++;tiers[price].count++;tiers[price].totalScore+=sc;tiers[price].cafes.push({name:n,suburb:sub,score:sc});
     if(sub){if(!suburbs[sub])suburbs[sub]={count:0,totalScore:0,totalPrice:0};suburbs[sub].count++;suburbs[sub].totalScore+=sc;suburbs[sub].totalPrice+=price;}}
     }catch(e){}}
