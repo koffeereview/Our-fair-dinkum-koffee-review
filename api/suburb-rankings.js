@@ -10,7 +10,7 @@ export default async function handler(req,res){
     var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),pi=h.indexOf("price");
 
     var suburbs={};var totalCafes=0;
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();if(!sub)continue;totalCafes++;var price=parseInt(p[pi])||0;
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;var sub=(p[si]||"").trim();if(!sub)continue;totalCafes++;var priceRaw=(p[pi]||"").trim();var price=(priceRaw.match(/\$/g)||[]).length||0;
     if(!suburbs[sub])suburbs[sub]={count:0,totalScore:0,scores:[],topScore:0,topName:"",mustVisit:0,totalPrice:0,priceCount:0,city:(p[ci]||"").trim()};
     var d=suburbs[sub];d.count++;d.totalScore+=sc;d.scores.push(sc);if(sc>d.topScore){d.topScore=sc;d.topName=n;}if(sc>=7.5)d.mustVisit++;if(price>0){d.totalPrice+=price;d.priceCount++;}
     }catch(e){}}
