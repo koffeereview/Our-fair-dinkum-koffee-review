@@ -332,6 +332,9 @@ export default async function handler(req,res){
         ${pageCard("Roaster Rankings","Which roasters score highest?","/roaster-rankings","#2dd4bf")}
         ${pageCard("All Roasters","Browse every roaster reviewed","/roaster","#60a5fa")}
       </div>
+      <div class="g2">
+        ${pageCard("Media & Press","Press resources & brand assets","/media","#d4af60")}
+      </div>
     </div>
 
     <div class="divider"></div>
