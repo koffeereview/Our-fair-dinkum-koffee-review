@@ -1,365 +1,230 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
 
-function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
-function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function makeSlug(n,s){return(n+"-"+s).toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-").trim();}
+function suburbToSlug(s){return String(s||"").toLowerCase().trim().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-");}
+function toTitleCase(s){return(s||"").split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();}).join(" ");}
+function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function getScoreColor(s){if(s>=9)return"#ffffff";if(s>=8)return"#4ade80";if(s>=7)return"#2dd4bf";if(s>=6)return"#facc15";if(s>=5)return"#fb923c";return"#f87171";}
+function getVerdict(s){if(s>=9.1)return"ELITE";if(s>=8.1)return"GREAT";if(s>=7.5)return"MUST VISIT";if(s>=7.1)return"SOLID";if(s>=6.5)return"DECENT";if(s>=6.1)return"TAKE OR LEAVE";if(s>=5.5)return"AVERAGE";if(s>=5.1)return"JUST OKAY";if(s>=4.1)return"NOT FOR US";return"AVOID";}
 
-function parseCSV(text){
-  var lines=text.split("\n").filter(function(l){return l.trim();});
-  if(lines.length<2)return[];
-  var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
-  var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score");
-  if(ni===-1||si===-1)return[];
-  var out=[];
-  for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
-  var city=(p[ci]||"").trim();if(["barcelona","catalonia","spain"].indexOf(city.toLowerCase())!==-1)continue;
-  out.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc});}catch(e){}}
-  return out;
-}
+function splitCSVLine(line){const r=[];let c="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
+function parseCSV(text){const lines=text.split("\n").filter(function(l){return l.trim();});if(lines.length<2)return[];const h=splitCSVLine(lines[0]).map(function(x){return x.trim().toLowerCase();});const ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),pi=h.indexOf("price"),noi=h.indexOf("notes"),lai=h.indexOf("lat"),lni=h.indexOf("lng");if(ni===-1||si===-1)return[];return lines.slice(1).map(function(line){const p=splitCSVLine(line);return{name:p[ni]||"",suburb:p[si]||"",city:p[ci]||"",score:parseFloat(p[sci])||0,price:p[pi]||"$$$",notes:p[noi]||"",lat:parseFloat(p[lai])||0,lng:parseFloat(p[lni])||0};}).filter(function(c){return c.name&&c.suburb&&c.score>0;});}
 
-function parseCSVAll(text){
-  var lines=text.split("\n").filter(function(l){return l.trim();});
-  if(lines.length<2)return[];
-  var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
-  var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score");
-  if(ni===-1||si===-1)return[];
-  var out=[];
-  for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
-  out.push({name:n,suburb:(p[si]||"").trim(),city:(p[ci]||"").trim(),score:sc});}catch(e){}}
-  return out;
-}
+export default async function handler(req, res) {
+  try {
+    const { suburb } = req.query;
+    if (!suburb) { return res.status(400).send("Suburb parameter required"); }
 
-export default async function handler(req,res){
-  try{
-    var response=await fetch(SHEET_URL);var text=await response.text();var allParsed=parseCSVAll(text);
-    var total=allParsed.length;
-    var cafes=allParsed.filter(function(c){return["barcelona","catalonia","spain"].indexOf(c.city.toLowerCase())===-1;});
-    var cityCount={};cafes.forEach(function(c){if(c.city)cityCount[c.city]=(cityCount[c.city]||0)+1;});
-    var cities=Object.keys(cityCount).sort(function(a,b){return cityCount[b]-cityCount[a];});
-    var suburbCount={};cafes.forEach(function(c){if(c.suburb){suburbCount[c.suburb]=(suburbCount[c.suburb]||0)+1;}});
-    var topSuburbs=Object.keys(suburbCount).filter(function(s){return suburbCount[s]>=3;}).sort(function(a,b){return suburbCount[b]-suburbCount[a];}).slice(0,12);
-    var mustVisit=cafes.filter(function(c){return c.score>=7.5;}).length;
-    var avgScore=(cafes.reduce(function(s,c){return s+c.score;},0)/cafes.length).toFixed(1);
+    const controller = new AbortController();
+    const tid = setTimeout(function(){controller.abort();}, 10000);
+    const response = await fetch(SHEET_URL, { signal: controller.signal });
+    clearTimeout(tid);
+    if (!response.ok) throw new Error("Sheet fetch failed");
+    const text = await response.text();
+    const cafes = parseCSV(text);
 
-    var title="Explore Koffee Review | "+total+"+ Cafes Reviewed Across Australia";
-    var desc="Your complete guide to Koffee Review. Browse "+total+"+ cafe reviews, city guides, suburb rankings, interactive tools, and more.";
+    // BRUTE-FORCE MATCHING
+    const slugNorm = suburb.toLowerCase().replace(/[^a-z0-9]/g, "");
+    let filtered = cafes.filter(function(c) {
+      var subOnly = (c.suburb||"").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (subOnly === slugNorm) return true;
+      var subCity = subOnly + ((c.city||"").toLowerCase().replace(/[^a-z0-9]/g, ""));
+      if (subCity === slugNorm) return true;
+      return false;
+    });
 
-    function makeSlug(s){return s.toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-");}
-
-    function cityCard(name,count,slug,accent){
-      return'<a href="/city/'+slug+'" class="card" style="border-left:3px solid '+accent+'"><div class="card-top"><div class="card-title">'+esc(name)+'</div><span class="card-count" style="color:'+accent+'">'+count+'</span></div><div class="card-sub">cafes reviewed</div></a>';
+    if (filtered.length === 0) {
+      var allSuburbs = [...new Set(cafes.map(function(c){return c.suburb;}))].sort();
+      var suggestionList = allSuburbs.slice(0,20).map(function(s){
+        var cafeInSub = cafes.find(function(c){return c.suburb===s;});
+        var cityPart = cafeInSub&&cafeInSub.city ? "-"+suburbToSlug(cafeInSub.city):"";
+        return '<a href="/suburb/'+suburbToSlug(s)+cityPart+'" style="color:#E6C073;text-decoration:none;display:inline-block;padding:6px 12px;border:1px solid rgba(230,192,115,0.3);border-radius:20px;margin:4px">'+esc(s)+'</a>';
+      }).join("");
+      res.setHeader("Content-Type","text/html; charset=utf-8");
+      return res.status(404).send('<!DOCTYPE html><html><head><title>Suburb Not Found</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp"></head><body style="font-family:sans-serif;background:#0d0d0f;color:#fff;text-align:center;padding:60px 24px;max-width:800px;margin:0 auto"><h1 style="color:#E6C073">Suburb not found</h1><p style="color:rgba(255,255,255,0.5);margin:20px 0">Try one of these:</p><div style="margin-top:16px">'+suggestionList+'</div><p style="margin-top:32px"><a href="/" style="color:#E6C073">Back to Koffee Review</a></p></body></html>');
     }
-    function bestCard(name,slug){
-      return'<a href="/best-coffee-'+slug+'" class="card" style="border-left:3px solid #E6C073"><div class="card-top"><div class="card-title" style="color:#E6C073">Best Coffee '+esc(name)+'</div><span class="card-arrow" style="color:#E6C073">&#8594;</span></div><div class="card-sub">Ranked by score</div></a>';
+
+    filtered.sort(function(a,b){return b.score-a.score;});
+    const suburbName = toTitleCase(filtered[0].suburb);
+    const cityName = toTitleCase(filtered[0].city || "Brisbane");
+    const cityLower = cityName.toLowerCase().replace(/\s+/g, "-");
+    const expectedSlug = suburbToSlug(filtered[0].suburb) + "-" + cityLower;
+
+    // 301 redirect if URL doesn't match canonical (fixes "alternate page with proper canonical" in GSC)
+    if (suburb !== expectedSlug) {
+      res.setHeader("Location", "/suburb/" + expectedSlug);
+      return res.status(301).send("");
     }
-    function pageCard(t,sub,url,accent){
-      return'<a href="'+url+'" class="card" style="border-left:3px solid '+accent+'"><div class="card-top"><div class="card-title">'+t+'</div><span class="card-arrow" style="color:'+accent+'">&#8594;</span></div><div class="card-sub">'+sub+'</div></a>';
-    }
-    function suburbCard(name,count){
-      var slug=makeSlug(name);
-      var cityName=(cafes.find(function(c){return c.suburb===name;})||{}).city||"Brisbane";
-      var citySlug=makeSlug(cityName);
-      return'<a href="/suburb/'+slug+'-'+citySlug+'" class="card-sm"><div class="card-sm-name">'+esc(name)+'</div><div class="card-sm-count">'+count+' cafes</div></a>';
-    }
-    var cityCards=cities.slice(0,10).map(function(c){
-      var slug=makeSlug(c);
-      var accent=cityCount[c]>=50?"#4ade80":cityCount[c]>=20?"#2dd4bf":cityCount[c]>=10?"#facc15":"#fb923c";
-      return cityCard(c,cityCount[c],slug,accent);
+
+    const topCafe = filtered[0];
+    const avgScore = (filtered.reduce(function(s,c){return s+c.score;},0)/filtered.length).toFixed(1);
+    const mustVisit = filtered.filter(function(c){return c.score>=7.5;}).length;
+    const canonical = "https://koffeereview.com.au/suburb/"+suburbToSlug(filtered[0].suburb)+"-"+cityLower;
+
+    const title = "Best Coffee in "+suburbName+", "+cityName+" 2026 ("+filtered.length+" Reviewed) | Koffee Review";
+    const desc = "Honest reviews of "+filtered.length+" cafes in "+suburbName+", "+cityName+". Top pick: "+topCafe.name+" ("+topCafe.score+"/10). Same order every time.";
+
+    // Schemas
+    const breadcrumbSchema = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Koffee Review","item":"https://koffeereview.com.au"},{"@type":"ListItem","position":2,"name":cityName,"item":"https://koffeereview.com.au/city/"+cityLower},{"@type":"ListItem","position":3,"name":suburbName,"item":canonical}]};
+    const itemListSchema = {"@context":"https://schema.org","@type":"ItemList","name":"Best Cafes in "+suburbName,"numberOfItems":filtered.length,"itemListElement":filtered.slice(0,20).map(function(c,i){return{"@type":"ListItem","position":i+1,"item":{"@type":"CafeOrCoffeeShop","name":c.name,"url":"https://koffeereview.com.au/review/"+makeSlug(c.name,c.suburb),"address":{"@type":"PostalAddress","addressLocality":suburbName,"addressCountry":"AU"},"aggregateRating":{"@type":"AggregateRating","ratingValue":c.score.toString(),"bestRating":"10","reviewCount":"1"}}};})};
+
+    const faqs = [
+      {q:"What is the best cafe in "+suburbName+"?", a:"Based on our reviews, "+topCafe.name+" is the top-rated cafe in "+suburbName+" with a score of "+topCafe.score+"/10."+(topCafe.notes?" Our take: "+topCafe.notes.substring(0,100)+(topCafe.notes.length>100?"...":""):"")},
+      {q:"How many cafes are reviewed in "+suburbName+"?", a:"We have reviewed "+filtered.length+" cafes in "+suburbName+", "+cityName+". The average score is "+avgScore+"/10."+(mustVisit>0?" "+mustVisit+" are rated Must Visit (7.5+).":"")},
+      {q:"What is the average coffee score in "+suburbName+"?", a:"The average across "+filtered.length+" cafes is "+avgScore+"/10. Scores range from "+filtered[filtered.length-1].score+"/10 to "+topCafe.score+"/10."},
+      {q:"How does Koffee Review rate cafes?", a:"We order the same thing at every cafe. One latte and one double espresso. We score on taste, consistency, and value. No sponsorships."}
+    ];
+    const faqSchema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(function(f){return{"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}};})};
+
+    // Cafe data for JS pagination
+    const cafeData = JSON.stringify(filtered.map(function(c){return{n:esc(c.name),s:esc(c.suburb),sc:c.score,sl:makeSlug(c.name,c.suburb),p:esc(c.price),nt:esc((c.notes||"").substring(0,70)),v:esc(getVerdict(c.score))};})).replace(/</g,"\\u003c");
+
+    // Nearby suburbs
+    const nearbySuburbs = [...new Set(cafes.filter(function(c){return c.city.toLowerCase()===filtered[0].city.toLowerCase()&&c.suburb.toLowerCase()!==filtered[0].suburb.toLowerCase();}).map(function(c){return c.suburb;}))].slice(0,8);
+    const nearbyCards = nearbySuburbs.map(function(s){
+      const subCafes = cafes.filter(function(c){return c.suburb===s;});
+      const topSc = Math.max(...subCafes.map(function(c){return c.score;}));
+      return '<a href="/suburb/'+suburbToSlug(s)+'-'+cityLower+'" class="nb-card"><div class="nb-name">'+esc(s)+'</div><div class="nb-meta">'+subCafes.length+' cafes</div></a>';
     }).join("");
 
-    var bestCards=cities.slice(0,6).map(function(c){return bestCard(c,makeSlug(c));}).join("");
-    var subCards=topSuburbs.map(function(s){return suburbCard(s,suburbCount[s]);}).join("");
+    // Noscript
+    const noscript = filtered.slice(0,50).map(function(c){return'<a href="/review/'+makeSlug(c.name,c.suburb)+'" style="display:block;padding:4px 0;color:#2dd4bf;font-size:13px;text-decoration:none">'+c.score.toFixed(1)+' '+esc(c.name)+'</a>';}).join("");
 
-    var html=`<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title}</title>
-  <meta name="description" content="${desc}">
-  <link rel="canonical" href="https://koffeereview.com.au/explore">
-  <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
-  <meta property="og:url" content="https://koffeereview.com.au/explore"><meta property="og:image" content="https://koffeereview.com.au/logo.webp">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(desc)}">
+  <link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="en-AU" href="${canonical}">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+  <meta property="og:url" content="${canonical}"><meta property="og:image" content="https://koffeereview.com.au/logo.webp">
   <link rel="icon" href="/logo.webp">
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Explore Koffee Review","description":"${desc}","url":"https://koffeereview.com.au/explore","publisher":{"@type":"Organization","name":"Our Fair Dinkum Koffee Review","url":"https://koffeereview.com.au"}}<\/script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Browse by City","numberOfItems":${cities.length},"itemListElement":[${cities.slice(0,10).map(function(c,i){var s=makeSlug(c);return'{"@type":"ListItem","position":'+(i+1)+',"url":"https://koffeereview.com.au/city/'+s+'","name":"Best Coffee in '+esc(c)+'"}'}).join(",")}]}<\/script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Popular Suburbs","numberOfItems":${topSuburbs.length},"itemListElement":[${topSuburbs.slice(0,12).map(function(s,i){var sub=makeSlug(s);var cityName=(cafes.find(function(c){return c.suburb===s;})||{}).city||"Brisbane";var cityS=makeSlug(cityName);return'{"@type":"ListItem","position":'+(i+1)+',"url":"https://koffeereview.com.au/suburb/'+sub+'-'+cityS+'","name":"'+esc(s)+' Cafes"}'}).join(",")}]}<\/script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Koffee Review?","acceptedAnswer":{"@type":"Answer","text":"Koffee Review is an independent Australian cafe review platform. We have reviewed ${total}+ cafes across ${cities.length} cities by ordering one latte and one double shot espresso at every cafe. No sponsorships, no paid placements."}},{"@type":"Question","name":"How many cafes has Koffee Review reviewed?","acceptedAnswer":{"@type":"Answer","text":"We have reviewed ${total}+ cafes across Australia including Brisbane, Gold Coast, Melbourne, Sydney, Sunshine Coast, and more. ${mustVisit} cafes have earned our Must Visit rating (7.5+)."}},{"@type":"Question","name":"What score means a cafe is worth visiting?","acceptedAnswer":{"@type":"Answer","text":"Any cafe scoring 7.5 or above earns our Must Visit rating and a Koffee Review sticker. Scores of 8.1+ are rated Great, and 9.1+ is Elite. We use a locked 10 tier verdict system across all reviews."}},{"@type":"Question","name":"Is Koffee Review free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Koffee Review is completely free. Browse all ${total}+ reviews, compare cafes, explore suburb guides, and use our heat map at no cost. No account required."}},{"@type":"Question","name":"Which Australian city has the best coffee?","acceptedAnswer":{"@type":"Answer","text":"Based on ${total}+ reviews, Melbourne has the highest average scores. Brisbane has the most reviews and is the fastest growing coffee scene. Gold Coast has pockets of excellence but is inconsistent. Each city has a different coffee personality."}}]}<\/script>
+  <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}<\/script>
+  <script type="application/ld+json">${JSON.stringify(itemListSchema)}<\/script>
+  <script type="application/ld+json">${JSON.stringify(faqSchema)}<\/script>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
-    body{background:#0a0a0c;color:#d4d4d4;font-family:'DM Sans',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-    .c{max-width:800px;margin:0 auto;padding:0 20px 40px}
-
-    /* Header — logo only, no nav links */
-    .header{display:flex;align-items:center;justify-content:center;padding:18px 0;border-bottom:1px solid rgba(230,192,115,0.06)}
-    .header a{display:flex;align-items:center;gap:10px;text-decoration:none}
-    .header img{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(230,192,115,0.25)}
-    .header span{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:4px;color:#E6C073}
-
-    .hero{text-align:center;padding:28px 0 14px}
-    h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,9vw,56px);letter-spacing:5px;color:#fff;margin-bottom:6px;line-height:1}
-    .hero-tag{display:inline-block;padding:4px 16px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:3px;color:#E6C073;border:1px solid rgba(230,192,115,0.2);background:rgba(230,192,115,0.06);margin-bottom:14px}
-    .hero-sub{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.6;max-width:440px;margin:0 auto}
-    .gold-line{height:1px;background:linear-gradient(90deg,transparent,rgba(230,192,115,0.35),transparent);margin:14px 0}
-
-    .stats{display:flex;gap:0;margin:0 auto 24px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:14px;overflow:hidden}
-    .stat{flex:1;text-align:center;padding:16px 8px;border-right:1px solid rgba(255,255,255,0.03)}.stat:last-child{border:none}
-    .stat-n{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#E6C073;line-height:1}
-    .stat-l{font-size:8px;letter-spacing:2.5px;color:rgba(255,255,255,0.25);margin-top:3px;font-weight:600}
-
-    /* Section headers */
-    .section{margin-top:28px}
-    .sh{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.03)}
-    .sh-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .sh-label{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:4px;color:#fff}
-    .sh-desc{font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;letter-spacing:0.3px}
-
-    /* Cards — 2 columns */
-    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-    .card{display:block;padding:14px 16px;background:rgba(255,255,255,0.018);border:1px solid rgba(255,255,255,0.045);border-radius:12px;text-decoration:none;color:inherit;transition:all 0.18s;overflow:hidden}
-    .card:hover{border-color:rgba(230,192,115,0.22);background:rgba(255,255,255,0.04);transform:translateY(-1px)}
-    .card-top{display:flex;align-items:center;justify-content:space-between}
-    .card-title{font-size:13px;font-weight:600;color:#fff;line-height:1.3}
-    .card-arrow{font-size:13px;flex-shrink:0;margin-left:6px;opacity:0.5}
-    .card-count{font-family:'Bebas Neue',sans-serif;font-size:18px;flex-shrink:0;margin-left:8px}
-    .card-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px}
-
-    /* Featured hero cards */
-    .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .fc{display:block;padding:20px;border-radius:14px;text-decoration:none;color:inherit;transition:all 0.2s;position:relative;overflow:hidden}
-    .fc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
-    .fc-icon{margin-bottom:10px}
-    .fc-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px}
-    .fc-sub{font-size:11px;line-height:1.5}
-    .fc-arrow{position:absolute;bottom:16px;right:18px;font-size:14px;opacity:0.4}
-
-    /* Small cards — suburbs/landmarks */
-    .g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:8px}
-    .card-sm{display:block;padding:10px 12px;background:rgba(255,255,255,0.015);border:1px solid rgba(255,255,255,0.04);border-radius:10px;text-decoration:none;color:inherit;transition:all 0.15s}
-    .card-sm:hover{border-color:rgba(230,192,115,0.2);background:rgba(255,255,255,0.04)}
-    .card-sm-name{font-size:12px;font-weight:600;color:rgba(255,255,255,0.75)}
-    .card-sm-count{font-size:9px;color:rgba(255,255,255,0.25);margin-top:2px}
-
-    /* Sub label */
-    .sub-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.2);margin:18px 0 8px 2px;font-weight:600}
-
-    /* Divider */
-    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(230,192,115,0.08),transparent);margin:32px 0}
-
-    /* Wide card */
-    .wide{display:flex;align-items:center;gap:16px;padding:20px;border-radius:14px;text-decoration:none;color:inherit;transition:all 0.2s;margin-bottom:10px;position:relative}
-    .wide:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
-    .wide-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .wide-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:2px}
-    .wide-sub{font-size:12px;line-height:1.5}
-
-    /* Footer — minimal */
-    .ft{margin-top:36px;text-align:center;padding:16px 0}
-    .ft-copy{font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:0.5px}
-
-    .stats{display:grid;grid-template-columns:1fr 1fr}.stat{border-right:none;border-bottom:1px solid rgba(255,255,255,0.03);padding:12px 8px;min-width:0}.stat:nth-child(odd){border-right:1px solid rgba(255,255,255,0.03)}.stat:nth-last-child(-n+2){border-bottom:none}}
-      .g2,.fg{grid-template-columns:1fr!important}.g3{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))!important}.card-title{font-size:12px!important}.fc-title{font-size:14px!important}.wide{flex-direction:column!important;gap:12px!important;text-align:center}
+    body{background:#0d0d0f;color:#d4d4d4;font-family:'DM Sans',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+    .c{max-width:800px;margin:0 auto;padding:0 20px}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(230,192,115,0.08)}.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}.nav-logo img{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(230,192,115,0.25)}.nav-logo span{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:#E6C073}.nav-links{display:flex;gap:14px}.nav-links a{font-size:12px;color:rgba(255,255,255,0.45);text-decoration:none}.nav-links a:hover{color:#E6C073}
+    .bc{font-size:12px;color:rgba(255,255,255,0.4);padding:12px 0}.bc a{color:#E6C073;text-decoration:none}.bc a:hover{text-decoration:underline}
+    .hero{padding:28px 0 20px;text-align:center}.hero-tag{display:inline-block;padding:5px 16px;border-radius:24px;font-size:10px;font-weight:700;letter-spacing:3px;background:rgba(230,192,115,0.08);color:#E6C073;border:1px solid rgba(230,192,115,0.2);margin-bottom:14px}
+    h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,7vw,48px);letter-spacing:3px;line-height:1.05;color:#fff;margin-bottom:8px}
+    .hero-sub{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.7;max-width:540px;margin:0 auto}
+    .gold-line{height:1px;background:linear-gradient(90deg,transparent,rgba(230,192,115,0.3),transparent);margin:14px 0}
+    .stats{display:flex;gap:0;margin:0 auto 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden}.stat{flex:1;text-align:center;padding:14px 8px;border-right:1px solid rgba(255,255,255,0.04)}.stat:last-child{border:none}.stat-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:#E6C073;line-height:1}.stat-l{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.35);margin-top:2px}
+    @media(max-width:600px){.stats{flex-wrap:wrap}.stat{flex:1 1 40%;border-right:none;border-bottom:1px solid rgba(255,255,255,0.04);padding:12px 8px}.stat:nth-child(odd){border-right:1px solid rgba(255,255,255,0.04)}.stat:nth-last-child(-n+2){border-bottom:none}.cc-nm{font-size:13px}.tp-ring{width:54px;height:54px}.tp-sc{font-size:22px}.tp-row{gap:12px}}
+    .top-pick{position:relative;overflow:hidden;background:#0e0e0e;border-radius:18px;border:1px solid rgba(230,192,115,0.25);padding:22px 20px 18px;margin:16px 0 28px;text-decoration:none!important;display:block;color:inherit;transition:border-color 0.2s,transform 0.2s}.top-pick,.top-pick *{text-decoration:none!important}.top-pick:hover{border-color:rgba(230,192,115,0.5);transform:translateY(-1px)}.top-pick::before{content:'';position:absolute;top:0;left:20px;right:20px;height:1px;background:linear-gradient(90deg,transparent,rgba(230,192,115,0.7),transparent)}.tp-label{font-size:9px;letter-spacing:3px;color:rgba(230,192,115,0.5);margin-bottom:12px}.tp-row{display:flex;align-items:center;gap:16px;position:relative;z-index:1}.tp-ring{width:64px;height:64px;border-radius:50%;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}.tp-sc{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1}.tp-denom{font-size:9px;color:rgba(255,255,255,0.22)}.tp-info{flex:1;min-width:0}.tp-nm{font-size:17px;font-weight:600;color:#fff;margin-bottom:3px;line-height:1.2}.tp-meta{font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:8px}.tp-vd{display:inline-block;padding:3px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1.5px;margin-bottom:8px}.tp-notes{font-size:12px;color:rgba(255,255,255,0.45);font-style:italic;line-height:1.5;font-weight:300}.tp-arrow{font-size:18px;color:rgba(230,192,115,0.5);flex-shrink:0;transition:transform 0.2s}.top-pick:hover .tp-arrow{transform:translateX(3px)}
+    .section-title{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:rgba(255,255,255,0.4);margin-bottom:12px}
+    .cc{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02);margin-bottom:6px;text-decoration:none;color:inherit;transition:all 0.15s;position:relative;overflow:hidden}.cc:hover{border-color:rgba(230,192,115,0.2);background:rgba(255,255,255,0.035);transform:translateX(2px)}
+    .cc-bar{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:14px 0 0 14px}
+    .cc-sc{font-family:'Bebas Neue',sans-serif;font-size:22px;min-width:44px;text-align:center;margin-left:6px}
+    .cc-info{flex:1;min-width:0}.cc-nm{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-loc{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}.cc-nt{font-size:12px;color:rgba(255,255,255,0.4);margin-top:3px;font-style:italic}
+    .cc-vd{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#000;flex-shrink:0}
+    .lm-btn{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(230,192,115,0.15);background:rgba(230,192,115,0.03);color:#E6C073;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:1px;margin-top:8px;transition:all 0.2s}.lm-btn:hover{background:rgba(230,192,115,0.08);border-color:rgba(230,192,115,0.3)}
+    .count-label{font-size:12px;color:rgba(255,255,255,0.3);text-align:center;margin-top:8px}
+    .nb-section{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.04)}.nb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:12px}
+    .nb-card{display:block;padding:14px 16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;text-decoration:none;color:inherit;transition:all 0.15s}.nb-card:hover{border-color:rgba(230,192,115,0.2);background:rgba(255,255,255,0.04)}.nb-name{font-weight:600;font-size:13px;color:#fff;margin-bottom:2px}.nb-meta{font-size:11px;color:rgba(255,255,255,0.4)}
+    .related{margin-top:24px}.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}.rl{padding:12px 14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:10px;color:#E6C073;text-decoration:none;font-size:12px;transition:all 0.15s}.rl:hover{background:rgba(230,192,115,0.06);border-color:rgba(230,192,115,0.2)}
+    .faq{margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.04)}.fi{margin-bottom:6px;border:1px solid rgba(255,255,255,0.06);border-radius:10px;overflow:hidden}.fi[open]{border-color:rgba(230,192,115,0.2)}.fq{padding:12px 14px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;list-style:none}.fq::-webkit-details-marker{display:none}.fq::after{content:"+";color:#E6C073;font-size:14px;float:right}.fi[open] .fq::after{content:"-"}.fa{padding:0 14px 12px;font-size:13px;color:rgba(255,255,255,0.55);line-height:1.7}
+    .ft{margin-top:36px;padding:24px 0;border-top:1px solid rgba(255,255,255,0.04);text-align:center}.ft p{font-size:12px;color:rgba(255,255,255,0.3);line-height:1.7;margin-bottom:10px}.ft a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:11px}.ft a:hover{color:#E6C073}
+      .sub-grid{grid-template-columns:1fr!important}
   </style>
 </head>
 <body>
   <div class="c">
-    <!-- Header — logo only, centred -->
-    <div class="header"><a href="/"><img src="/logo.webp" alt="Koffee Review"><span>KOFFEE REVIEW</span></a></div>
+    <nav>
+      <a href="/" class="nav-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></a>
+      <div class="nav-links"><a href="/city/${cityLower}">${cityName}</a><a href="/explore">Explore</a><a href="/blog">Blog</a></div>
+    </nav>
+    <div class="bc"><a href="/">Home</a> &middot; <a href="/city/${cityLower}">${cityName}</a> &middot; ${suburbName}</div>
 
-    <div class="hero">
-      <div class="hero-tag">${total}+ CAFES REVIEWED</div>
-      <h1>EXPLORE</h1>
-      <p class="hero-sub">${total}+ cafes reviewed across ${cities.length} cities. One latte, one double shot, every time.</p>
-    </div>
+    <header class="hero">
+      <div class="hero-tag">${cityName.toUpperCase()} &middot; SUBURB GUIDE</div>
+      <h1>Best Coffee in ${suburbName}</h1>
+      <p class="hero-sub">${filtered.length} cafes reviewed in ${suburbName}, ${cityName}. Same order every time. No sponsorships.</p>
+    </header>
     <div class="gold-line"></div>
 
     <div class="stats">
-      <div class="stat"><div class="stat-n">${total}</div><div class="stat-l">REVIEWED</div></div>
-      <div class="stat"><div class="stat-n">${mustVisit}</div><div class="stat-l">MUST VISIT</div></div>
-      <div class="stat"><div class="stat-n">${cities.length}</div><div class="stat-l">CITIES</div></div>
-      <div class="stat"><div class="stat-n">${avgScore}</div><div class="stat-l">AVG SCORE</div></div>
+      <div class="stat"><div class="stat-n">${filtered.length}</div><div class="stat-l">REVIEWED</div></div>
+      <div class="stat"><div class="stat-n" style="color:${mustVisit>=3?"#4ade80":"#E6C073"}">${mustVisit}</div><div class="stat-l">MUST VISIT</div></div>
+      <div class="stat"><div class="stat-n" style="color:${getScoreColor(parseFloat(avgScore))}">${avgScore}</div><div class="stat-l">AVG SCORE</div></div>
+      <div class="stat"><div class="stat-n" style="color:${getScoreColor(topCafe.score)}">${topCafe.score.toFixed(1)}</div><div class="stat-l">HIGHEST</div></div>
     </div>
 
-    <!-- ═══ SEARCH A COFFEE ═══ -->
-    <div class="section">
-      <div class="sh">
-        <div class="sh-icon" style="background:rgba(230,192,115,0.06);border:1px solid rgba(230,192,115,0.12)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#E6C073" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="#E6C073" stroke-width="2" stroke-linecap="round"/></svg>
-        </div>
-        <div><div class="sh-label">SEARCH A COFFEE</div><div class="sh-desc">Find the best cafes by city, suburb, or category</div></div>
+    ${topCafe.score >= 7 ? `
+    <a href="/review/${makeSlug(topCafe.name,topCafe.suburb)}" class="top-pick">
+      <div class="tp-label">TOP PICK IN ${suburbName.toUpperCase()}</div>
+      <div class="tp-row">
+        <div class="tp-ring" style="border-color:${getScoreColor(topCafe.score)}"><span class="tp-sc" style="color:${getScoreColor(topCafe.score)}">${topCafe.score.toFixed(1)}</span><span class="tp-denom">/10</span></div>
+        <div class="tp-info"><div class="tp-nm">${esc(topCafe.name)}</div><div class="tp-meta">${esc(topCafe.suburb)}${topCafe.price?' &middot; '+esc(topCafe.price):''}</div><span class="tp-vd" style="background:${getScoreColor(topCafe.score)}18;color:${getScoreColor(topCafe.score)};border:1px solid ${getScoreColor(topCafe.score)}40">${getVerdict(topCafe.score)}</span>${topCafe.notes?'<div class="tp-notes">&ldquo;'+esc(topCafe.notes.substring(0,140))+(topCafe.notes.length>140?'...':'')+' &rdquo;</div>':''}</div>
+        <span class="tp-arrow">&#8594;</span>
       </div>
+    </a>` : ''}
 
-      <div class="fg">
-        <a href="/leaderboard" class="fc" style="background:linear-gradient(145deg,rgba(230,192,115,0.1),rgba(230,192,115,0.02));border:1px solid rgba(230,192,115,0.2)">
-          <div class="fc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#E6C073"/></svg></div>
-          <div class="fc-title">Leaderboard</div>
-          <div class="fc-sub" style="color:rgba(230,192,115,0.55)">Australia's top ranked cafes</div>
-          <span class="fc-arrow" style="color:#E6C073">&#8594;</span>
-        </a>
-        <a href="/hidden-gem-cafes-brisbane" class="fc" style="background:linear-gradient(145deg,rgba(45,212,191,0.1),rgba(45,212,191,0.02));border:1px solid rgba(45,212,191,0.2)">
-          <div class="fc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 16.5L5.5 21L7.5 13.5L2 9H9L12 2Z" stroke="#2dd4bf" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" fill="#2dd4bf"/></svg></div>
-          <div class="fc-title">Hidden Gems</div>
-          <div class="fc-sub" style="color:rgba(45,212,191,0.55)">Underrated cafes worth the trip</div>
-          <span class="fc-arrow" style="color:#2dd4bf">&#8594;</span>
-        </a>
-      </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.25);text-align:center;margin-bottom:16px">Last updated ${new Date().toLocaleString('en-AU',{month:'long',year:'numeric',timeZone:'Australia/Brisbane'})}</p>
 
-      <div class="g2">
-        ${bestCards}
-      </div>
-      <div class="g2">
-        ${pageCard("Must Visit Cafes","All "+mustVisit+" sticker earners (7.5+)","/must-visit-cafes","#2dd4bf")}
-        ${pageCard("Best Latte Brisbane","Latte specific rankings","/best-latte-brisbane","#E6C073")}
-      </div>
-      <div class="g2">
-        ${pageCard("Best Espresso Brisbane","Double shot rankings","/best-espresso-brisbane","#E6C073")}
-        ${pageCard("Coffee Guide","Your questions answered","/coffee-guide","#E6C073")}
-        ${pageCard("International","Barcelona & beyond","/countries","#E6C073")}
-        ${pageCard("Cafes to Avoid","Save your money","/brisbane-cafes-to-avoid","#f87171")}
-        ${pageCard("Worst by Suburb","Lowest scored per suburb","/worst-cafes-by-suburb","#f87171")}
-        ${pageCard("Roaster Directory","Which roaster powers your cafe","/roaster","#E6C073")}
-        ${pageCard("Brisbane Roasters","Roasters in Brisbane","/brisbane-coffee-roasters","#E6C073")}
-        ${pageCard("Best Value Brisbane","Quality per dollar ranked","/best-value-brisbane","#4ade80")}
-        ${pageCard("Best Value Gold Coast","GC value rankings","/best-value-gold-coast","#4ade80")}
-        ${pageCard("New This Month","Latest reviews weekly","/new","#4ade80")}
-        ${pageCard("Best Latte Gold Coast","GC latte rankings","/best-latte-gold-coast","#E6C073")}
-        ${pageCard("Best Espresso Gold Coast","GC espresso rankings","/best-espresso-gold-coast","#E6C073")}
-        ${pageCard("GC Cafes to Avoid","Gold Coast avoid list","/gold-coast-cafes-to-avoid","#f87171")}
-        ${pageCard("Neighbourhood Guides","Editorial suburb coffee guides","/guide/west-end-brisbane-coffee","#60a5fa")}
-        ${pageCard("All Suburbs","Every suburb reviewed and ranked","/suburbs","#60a5fa")}
-        ${pageCard("Browse by Tag","Dog friendly, outdoor, own roast","/tags","#fb923c")}
-        ${pageCard("Coffee Crawls","Walking routes through top suburbs","/crawl","#4ade80")}
-        ${pageCard("For Cafe Owners","See your score, get your badge","/for-cafes","#E6C073")}
-        ${pageCard("Monthly Recaps","Best and worst each month","/monthly","#60a5fa")}
-        ${pageCard("Coffee Near You","90+ stations, hospitals, unis","/coffee-near","#38bdf8")}
-        ${pageCard("Cafe Comparisons","Head to head matchups","/vs","#a78bfa")}
-        ${pageCard("Best Coffee Gold Coast","GC rankings","/best-coffee-gold-coast","#E6C073")}
-        ${pageCard("Best Latte Australia","National latte rankings","/best-latte-australia","#E6C073")}
-        ${pageCard("Best Espresso Australia","National espresso rankings","/best-espresso-australia","#E6C073")}
-        ${pageCard("Interactive Map","Heat map of all cafes","/map","#4ade80")}
-      </div>
+    <div class="section-title">ALL ${filtered.length} CAFES &middot; RANKED</div>
+    <div id="cl"></div>
+    <button class="lm-btn" id="lmBtn" onclick="loadMore()" style="display:none">LOAD MORE</button>
+    <div class="count-label" id="countLabel"></div>
 
-      <div class="sh" style="margin-top:20px;border:none;padding-bottom:8px">
-        <div class="sh-icon" style="background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.12)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M3 7v14M21 7v14M6 7V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21v-4h6v4" stroke="#4ade80" stroke-width="1.8"/><rect x="7" y="10" width="3" height="3" rx="0.5" fill="#4ade80" fill-opacity="0.4"/><rect x="14" y="10" width="3" height="3" rx="0.5" fill="#4ade80" fill-opacity="0.4"/></svg>
-        </div>
-        <div><div class="sh-label">BROWSE BY CITY</div><div class="sh-desc">${cities.length} cities reviewed across Australia</div></div>
-      </div>
-      <div class="g2">${cityCards}</div>
+    <noscript>${noscript}</noscript>
 
-      <div class="sh" style="margin-top:20px;border:none;padding-bottom:8px">
-        <div class="sh-icon" style="background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.12)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" stroke="#2dd4bf" stroke-width="1.8"/><circle cx="12" cy="10" r="3" fill="#2dd4bf"/></svg>
-        </div>
-        <div><div class="sh-label">POPULAR SUBURBS</div><div class="sh-desc">Suburbs with 3+ reviewed cafes</div></div>
-      </div>
-      <div class="g3">${subCards}</div>
-    </div>
+    ${nearbyCards ? '<div class="nb-section"><div class="section-title">MORE '+cityName.toUpperCase()+' SUBURBS</div><div class="nb-grid">'+nearbyCards+'</div></div>' : ''}
 
-    <div class="divider"></div>
-
-    <!-- ═══ RESEARCH ═══ -->
-    <div class="section">
-      <div class="sh">
-        <div class="sh-icon" style="background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.12)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="#60a5fa" stroke-width="2"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="#60a5fa" stroke-width="2"/></svg>
-        </div>
-        <div><div class="sh-label">RESEARCH</div><div class="sh-desc">Tools, data, and guides to find better coffee</div></div>
-      </div>
-
-      <div class="fg">
-        <a href="/map" class="fc" style="background:linear-gradient(145deg,rgba(230,192,115,0.08),rgba(230,192,115,0.01));border:1px solid rgba(230,192,115,0.15)">
-          <div class="fc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" stroke="#E6C073" stroke-width="1.8"/><circle cx="12" cy="10" r="3" fill="#E6C073"/></svg></div>
-          <div class="fc-title">Coffee Heat Map</div>
-          <div class="fc-sub" style="color:rgba(230,192,115,0.55)">Score density across suburbs</div>
-          <span class="fc-arrow" style="color:#E6C073">&#8594;</span>
-        </a>
-        <a href="/compare" class="fc" style="background:linear-gradient(145deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.07)">
-          <div class="fc-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3V21" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" stroke-linecap="round"/><path d="M5 7L12 3L19 7" stroke="rgba(255,255,255,0.55)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7L2 15H8L5 7Z" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linejoin="round"/><path d="M19 7L16 15H22L19 7Z" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
-          <div class="fc-title">Compare Cafes</div>
-          <div class="fc-sub" style="color:rgba(255,255,255,0.35)">Head to head score breakdown</div>
-          <span class="fc-arrow" style="color:rgba(255,255,255,0.3)">&#8594;</span>
-        </a>
-      </div>
-
-      <div class="g2">
-        ${pageCard("Blog","Guides, lists, deep dives","/blog","#60a5fa")}
-        ${pageCard("How We Score","Our method and scoring system","/how-we-score","#E6C073")}
-      </div>
-
-      <div class="sh" style="margin-top:20px;border:none;padding-bottom:8px">
-        <div class="sh-icon" style="background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.12)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" stroke="#2dd4bf" stroke-width="1.8"/><circle cx="12" cy="10" r="3" fill="#2dd4bf"/></svg>
-        </div>
-        <div><div class="sh-label">COFFEE NEAR LANDMARKS</div><div class="sh-desc">Find reviewed cafes near popular Brisbane and Gold Coast spots</div></div>
-      </div>
-      <a href="/coffee-near" class="card" style="border-left:3px solid #2dd4bf">
-        <div class="card-top"><div class="card-title" style="color:#2dd4bf">Find near 20 landmarks</div><span class="card-arrow" style="color:#2dd4bf">&#8594;</span></div>
-        <div class="card-sub">Stadiums, universities, beaches, parks and more</div>
-      </a>
-    </div>
-
-    <div class="divider"></div>
-
-    <!-- ═══ FUN ═══ -->
-    <div class="section">
-      <div class="sh">
-        <div class="sh-icon" style="background:rgba(244,114,182,0.06);border:1px solid rgba(244,114,182,0.12)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#f472b6" stroke-width="2"/><path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="10" r="1" fill="#f472b6"/><circle cx="15" cy="10" r="1" fill="#f472b6"/></svg>
-        </div>
-        <div><div class="sh-label">FUN</div><div class="sh-desc">Interactive tools to discover your next coffee</div></div>
-      </div>
-
-      <a href="/random" class="wide" style="background:linear-gradient(145deg,rgba(244,114,182,0.07),rgba(167,139,250,0.04));border:1px solid rgba(244,114,182,0.18)">
-        <div class="wide-icon" style="background:linear-gradient(135deg,rgba(244,114,182,0.12),rgba(167,139,250,0.08));border:1px solid rgba(244,114,182,0.2)">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#f472b6" stroke-width="1.5"/><path d="M12 2L12 12L18 6" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#f472b6" fill-opacity="0.3"/></svg>
-        </div>
-        <div>
-          <div class="wide-title">Spin for Coffee</div>
-          <div class="wide-sub" style="color:rgba(244,114,182,0.6)">Can't decide? Spin the wheel and let fate pick. Filter by city, suburb, or score.</div>
-        </div>
-      </a>
-      <div class="g2">
-        ${pageCard("Guess the Score","Read the notes, guess our rating","/guess-the-score","#f472b6")}
-        ${pageCard("Score Battle","Which cafe scored higher?","/score-battle","#f472b6")}
-        ${pageCard("Guess the Suburb","Pick the right suburb from 4","/guess-the-suburb","#a78bfa")}
-        ${pageCard("The Gauntlet","20 cafes. 60 seconds. Survive.","/the-gauntlet","#f87171")}
-        ${pageCard("Coffee Personality","5 questions. Find your cafe match.","/quiz","#E6C073")}
-        ${pageCard("Find My Coffee","Taste matching from 600+ reviews","/find-my-coffee","#2dd4bf")}
-        ${pageCard("My Koffee Passport","Saves, visits, trails, progress","/passport","#E6C073")}
+    <div class="related">
+      <div class="section-title">EXPLORE MORE</div>
+      <div class="related-grid">
+        <a href="/best-coffee-${cityLower}" class="rl">Best Coffee in ${cityName} &rarr;</a>
+        <a href="/leaderboard" class="rl">Full Leaderboard &rarr;</a>
+        <a href="/coffee-finder" class="rl">Coffee Finder Near You &rarr;</a>
+        <a href="/map" class="rl">Coffee Heat Map &rarr;</a>
+        <a href="/compare" class="rl">Compare Cafes &rarr;</a>
+        <a href="/blog" class="rl">Blog &rarr;</a>
       </div>
     </div>
 
-    <div class="divider"></div>
+    <section class="faq">
+      <div class="section-title">FREQUENTLY ASKED</div>
+      ${faqs.map(function(f){return'<details class="fi"><summary class="fq">'+esc(f.q)+'</summary><p class="fa">'+esc(f.a)+'</p></details>';}).join("")}
+    </section>
 
-    <!-- ═══ CONNECT ═══ -->
-    <div class="section">
-      <div class="sh">
-        <div class="sh-icon" style="background:rgba(230,192,115,0.06);border:1px solid rgba(230,192,115,0.12)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" stroke="#E6C073" stroke-width="1.5" stroke-linejoin="round"/></svg>
-        </div>
-        <div><div class="sh-label">CONNECT</div><div class="sh-desc">Follow us across platforms</div></div>
-      </div>
-
-      <div class="g2">
-        <a href="https://www.instagram.com/koffeereview" target="_blank" rel="noreferrer" class="card" style="border-left:3px solid #e879f9"><div class="card-top"><div class="card-title">Instagram</div><span class="card-arrow" style="color:#e879f9">&#8594;</span></div><div class="card-sub">@koffeereview</div></a>
-        <a href="https://www.tiktok.com/@koffeereview" target="_blank" rel="noreferrer" class="card" style="border-left:3px solid #22d3ee"><div class="card-top"><div class="card-title">TikTok</div><span class="card-arrow" style="color:#22d3ee">&#8594;</span></div><div class="card-sub">@koffeereview</div></a>
-        <a href="https://www.youtube.com/@koffeereview" target="_blank" rel="noreferrer" class="card" style="border-left:3px solid #f87171"><div class="card-top"><div class="card-title">YouTube</div><span class="card-arrow" style="color:#f87171">&#8594;</span></div><div class="card-sub">@koffeereview</div></a>
-        <a href="https://linktr.ee/koffeereview" target="_blank" rel="noreferrer" class="card" style="border-left:3px solid #4ade80"><div class="card-top"><div class="card-title">Linktree</div><span class="card-arrow" style="color:#4ade80">&#8594;</span></div><div class="card-sub">All links in one place</div></a>
-      </div>
-    </div>
-
-    <!-- Footer — minimal -->
-    <div class="ft">
-      <div class="ft-copy">&copy; 2026 Our Fair Dinkum Koffee Review</div>
-    </div>
+    <footer class="ft">
+      <p>All scores based on one latte and one double shot espresso. <a href="/how-we-score" style="color:#E6C073">How we score &rarr;</a></p>
+      <div style="margin-top:12px"><div style="font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:4px;color:rgba(230,192,115,0.5);margin-bottom:8px">EXPLORE</div><a href="/leaderboard">Leaderboard</a> &middot; <a href="/explore">Explore</a> &middot; <a href="/compare">Compare</a> &middot; <a href="/blog">Blog</a></div>
+    </footer>
   </div>
+
+  <script>
+    var AC=${cafeData};var page=0;var PP=10;
+    function gc(s){if(s>=9.1)return"#ffffff";if(s>=8.1)return"#4ade80";if(s>=7.5)return"#2dd4bf";if(s>=7.1)return"#2dd4bf";if(s>=6.5)return"#facc15";if(s>=6.1)return"#facc15";if(s>=5.5)return"#fb923c";if(s>=5.1)return"#fb923c";return"#f87171";}
+    function render(){
+      var show=AC.slice(0,(page+1)*PP);
+      var h="";show.forEach(function(c){var col=gc(c.sc);
+        h+='<a href="/review/'+c.sl+'" class="cc"><div class="cc-bar" style="background:'+col+'"></div><div class="cc-sc" style="color:'+col+'">'+c.sc.toFixed(1)+'</div><div class="cc-info"><div class="cc-nm">'+c.n+'</div><div class="cc-loc">'+c.s+(c.p?' \\u00b7 '+c.p:'')+'</div>'+(c.nt?'<div class="cc-nt">'+c.nt+(c.nt.length>=70?'...':'')+'</div>':'')+'</div><div class="cc-vd" style="background:'+col+'">'+c.v+'</div></a>';
+      });
+      document.getElementById("cl").innerHTML=h;
+      if(AC.length<=PP){document.getElementById("countLabel").textContent="";document.getElementById("lmBtn").style.display="none";}
+      else{document.getElementById("countLabel").textContent="Showing "+show.length+" of "+AC.length+" cafes";
+      var btn=document.getElementById("lmBtn");
+      if(show.length<AC.length){btn.style.display="block";btn.textContent="LOAD "+Math.min(PP,AC.length-show.length)+" MORE \\u00b7 "+show.length+" of "+AC.length+" shown";}else btn.style.display="none";}
+    }
+    function loadMore(){page++;render();}
+    render();
+  <\/script>
 </body>
 </html>`;
 
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.setHeader("Cache-Control","public, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(html);
-  }catch(e){
-    res.status(500).send("Error");
+  } catch (error) {
+    res.setHeader("Content-Type","text/html; charset=utf-8");
+    res.status(500).send('<!DOCTYPE html><html><head><title>Error</title><link rel="icon" href="/logo.webp"></head><body style="font-family:sans-serif;background:#0d0d0f;color:#fff;text-align:center;padding:60px"><h1>Something went wrong</h1><a href="/" style="color:#E6C073">Back to Koffee Review</a></body></html>');
   }
 }
