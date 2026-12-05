@@ -8,6 +8,7 @@ function gv(s){if(s>=9.1)return"ELITE";if(s>=8.1)return"GREAT";if(s>=7.5)return"
 function toTitle(s){return s.replace(/\w\S*/g,function(t){return t.charAt(0).toUpperCase()+t.substr(1).toLowerCase();});}
 function extractPrice(p){var s=(p||"").trim();if(!s)return 0;var count=(s.match(/\$/g)||[]).length;return count||0;}
 function priceLabel(p){if(p===1)return"$";if(p===2)return"$$";if(p===3)return"$$$";return"$$$$";}
+function priceRange(p){if(p===1)return"$4.50–$5.50";if(p===2)return"$6–$7";if(p===3)return"$7+";return"$7+";}
 function priceDesc(p){if(p===1)return"Budget";if(p===2)return"Standard";if(p===3)return"Premium";return"Expensive";}
 
 export default async function handler(req,res){
@@ -53,8 +54,9 @@ export default async function handler(req,res){
     }).join("");
 
     var faqSchema=JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-      {"@type":"Question","name":"Where is the best value coffee in "+cityDisplay+"?","acceptedAnswer":{"@type":"Answer","text":"Based on "+total+" cafes with price data, "+top.name+" in "+top.suburb+" offers the best value in "+cityDisplay+" with a score of "+top.score.toFixed(1)+"/10 at "+top.priceStr+" pricing. We calculate value by dividing the quality score by the price tier."}},
-      {"@type":"Question","name":"Can you get good cheap coffee in "+cityDisplay+"?","acceptedAnswer":{"@type":"Answer","text":"Yes. "+mustVisit+" cafes in "+cityDisplay+" score 7.5+ (Must Visit). Many of these are in the "+priceLabel(1)+" price tier. Good coffee does not always mean expensive coffee."}}
+      {"@type":"Question","name":"Where is the best value coffee in "+cityDisplay+"?","acceptedAnswer":{"@type":"Answer","text":"Based on "+total+" cafes with price data, "+top.name+" in "+top.suburb+" offers the best value in "+cityDisplay+" with a score of "+top.score.toFixed(1)+"/10 at "+top.priceStr+" pricing ("+priceRange(top.price)+" for a double shot latte). We calculate value by dividing the quality score by the price tier."}},
+      {"@type":"Question","name":"Can you get good cheap coffee in "+cityDisplay+"?","acceptedAnswer":{"@type":"Answer","text":"Yes. "+mustVisit+" cafes in "+cityDisplay+" score 7.5+ (Must Visit). Many of these are in the $ price tier ($4.50–$5.50 for a double shot latte). Good coffee does not always mean expensive coffee."}},
+      {"@type":"Question","name":"What do the price tiers mean?","acceptedAnswer":{"@type":"Answer","text":"We price based on a standard double shot latte. As of 2026, $ means $4.50–$5.50, $$ means $6–$7, and $$$ means $7 or more. Prices may change in future."}}
     ]});
 
     var html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -67,7 +69,13 @@ export default async function handler(req,res){
     +'<nav class="nav"><a href="/" class="nav-logo"><img src="/logo.webp" alt="KR"><span>KOFFEE REVIEW</span></a><div class="nav-links">'+(isNational?'<a href="/leaderboard">Leaderboard</a>':'<a href="/city/'+citySlug+'">'+esc(cityDisplay)+'</a>')+'<a href="/explore">Explore</a><a href="/blog">Blog</a></div></nav>'
     +'<div style="padding:28px 0 16px"><div style="font-size:10px;letter-spacing:3px;color:rgba(230,192,115,0.5);margin-bottom:8px">'+esc(cityDisplay.toUpperCase())+' &middot; VALUE RANKINGS &middot; '+year+'</div>'
     +'<h1 style="font-family:Bebas Neue,sans-serif;font-size:clamp(28px,7vw,42px);letter-spacing:2px;color:#fff;margin-bottom:8px">Best Value Coffee in '+esc(cityDisplay)+'</h1>'
-    +'<p style="font-size:14px;color:rgba(255,255,255,0.45);line-height:1.6">'+total+' cafes ranked by quality per dollar. Score divided by price. The best coffee for your money. Not the cheapest. Not the highest scored. The best balance of both.</p></div>'
+    +'<p style="font-size:14px;color:rgba(255,255,255,0.45);line-height:1.6">'+total+' cafes ranked by quality per dollar. Score divided by price. The best coffee for your money. Not the cheapest. Not the highest scored. The best balance of both.</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'
+    +'<div style="padding:6px 14px;border-radius:10px;background:rgba(78,205,120,0.06);border:1px solid rgba(78,205,120,0.15);font-size:12px;color:#4ade80"><strong>$</strong> <span style="color:rgba(255,255,255,0.4)">$4.50–$5.50</span></div>'
+    +'<div style="padding:6px 14px;border-radius:10px;background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.15);font-size:12px;color:#facc15"><strong>$$</strong> <span style="color:rgba(255,255,255,0.4)">$6–$7</span></div>'
+    +'<div style="padding:6px 14px;border-radius:10px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15);font-size:12px;color:#f87171"><strong>$$$</strong> <span style="color:rgba(255,255,255,0.4)">$7+</span></div>'
+    +'</div>'
+    +'<p style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:8px">Based on a standard double shot latte &middot; Prices as of 2026</p></div>'
     +'<div class="stats"><div class="stat"><div class="stat-n">'+total+'</div><div class="stat-l">WITH PRICE DATA</div></div><div class="stat"><div class="stat-n">'+top.score.toFixed(1)+'</div><div class="stat-l">BEST VALUE SCORE</div></div><div class="stat"><div class="stat-n">'+top.priceStr+'</div><div class="stat-l">AT PRICE</div></div><div class="stat"><div class="stat-n">'+mustVisit+'</div><div class="stat-l">MUST VISIT</div></div></div>'
     +'<div id="cl"></div><div id="countLabel" style="text-align:center;font-size:12px;color:rgba(255,255,255,0.3);margin:8px 0"></div>'
     +'<button class="lm-btn" id="lmBtn" onclick="loadMore()">LOAD MORE</button>'
