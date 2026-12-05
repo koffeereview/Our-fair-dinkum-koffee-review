@@ -29,6 +29,7 @@ export default async function handler(req,res){
     res.setHeader("Cache-Control","no-cache");
     res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Koffee Passport | Koffee Review</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#060608;color:#f0f0f0;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -154,11 +155,14 @@ body{background:#060608;color:#f0f0f0;font-family:Inter,sans-serif;-webkit-font-
 </div>
 </div>
 <div class="share-card-wrap" id="shareCardWrap">
-<div class="share-hint">📱 Screenshot this card to share on socials!</div>
+<div class="share-hint" id="shareHint">Generating your card...</div>
 <div class="share-card" id="shareCard"></div>
+<div id="shareImgWrap" style="display:none;margin-top:12px"><img id="shareImg" style="width:360px;max-width:100%;border-radius:20px;border:2px solid rgba(212,175,96,0.35)"></div>
 <div class="share-actions">
 <button class="sa-btn" onclick="closeShareCard()">Close</button>
-<button class="sa-btn gold" onclick="pickAgain()">Pick Again</button>
+<button class="sa-btn" onclick="pickAgain()">Pick Again</button>
+<button class="sa-btn gold" id="dlBtn" onclick="downloadCard()" style="display:none">⬇ Download</button>
+<button class="sa-btn gold" id="nativeShareBtn" onclick="nativeShare()" style="display:none">📤 Share</button>
 </div>
 </div>
 <script>
@@ -277,7 +281,55 @@ html+='<div class="sc-footer"><div class="sc-url">koffeereview.com.au</div><div 
 document.getElementById("shareCard").innerHTML=html;
 closePicker();
 document.getElementById("shareCardWrap").classList.add("show");
+document.getElementById("shareHint").textContent="Generating your card...";
+document.getElementById("shareImgWrap").style.display="none";
+document.getElementById("shareCard").style.display="block";
+document.getElementById("dlBtn").style.display="none";
+document.getElementById("nativeShareBtn").style.display="none";
 document.body.style.overflow="hidden";
+setTimeout(function(){renderCardImage();},300);
+}
+
+var cardBlob=null;
+function renderCardImage(){
+var el=document.getElementById("shareCard");
+html2canvas(el,{backgroundColor:"#0a0a0c",scale:2,useCORS:true,logging:false}).then(function(canvas){
+canvas.toBlob(function(blob){
+cardBlob=blob;
+var url=URL.createObjectURL(blob);
+var img=document.getElementById("shareImg");
+img.onload=function(){
+document.getElementById("shareCard").style.display="none";
+document.getElementById("shareImgWrap").style.display="block";
+document.getElementById("dlBtn").style.display="block";
+if(navigator.share&&navigator.canShare)document.getElementById("nativeShareBtn").style.display="block";
+document.getElementById("shareHint").textContent="Your card is ready! Download or share it.";
+};
+img.src=url;
+},"image/png");
+}).catch(function(){
+document.getElementById("shareHint").textContent="📱 Screenshot this card to share on socials!";
+});
+}
+
+function downloadCard(){
+if(!cardBlob)return;
+var a=document.createElement("a");
+a.href=URL.createObjectURL(cardBlob);
+a.download="my-top-cafes-koffeereview.png";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+}
+
+function nativeShare(){
+if(!cardBlob||!navigator.share)return;
+var file=new File([cardBlob],"my-top-cafes-koffeereview.png",{type:"image/png"});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+navigator.share({title:"My Top Caf\\xe9s - Koffee Review",text:"Check out my top rated cafes on Koffee Review!",files:[file]}).catch(function(){});
+}else{
+downloadCard();
+}
 }
 
 function closeShareCard(){
