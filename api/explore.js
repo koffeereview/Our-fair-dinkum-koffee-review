@@ -328,6 +328,10 @@ export default async function handler(req,res){
         ${pageCard("Suburb Rankings","Quality rankings across all suburbs","/suburb-rankings","#4ade80")}
         ${pageCard("Indie vs Chain","Do independents beat chains?","/indie-vs-chain","#f87171")}
       </div>
+      <div class="g2">
+        ${pageCard("Roaster Rankings","Which roasters score highest?","/roaster-rankings","#2dd4bf")}
+        ${pageCard("All Roasters","Browse every roaster reviewed","/roaster","#60a5fa")}
+      </div>
     </div>
 
     <div class="divider"></div>
