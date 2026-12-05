@@ -182,6 +182,7 @@ export default async function handler(req, res) {
       <div class="related-grid">
         <a href="/best-coffee-${cityLower}" class="rl">Best Coffee in ${cityName} &rarr;</a>
         <a href="/leaderboard" class="rl">Full Leaderboard &rarr;</a>
+        <a href="/coffee-finder" class="rl">Coffee Finder Near You &rarr;</a>
         <a href="/map" class="rl">Coffee Heat Map &rarr;</a>
         <a href="/compare" class="rl">Compare Cafes &rarr;</a>
         <a href="/blog" class="rl">Blog &rarr;</a>
