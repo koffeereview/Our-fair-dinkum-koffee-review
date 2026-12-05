@@ -120,4 +120,4 @@ body{background:#0a0a0c;color:#f0f0f0;font-family:'DM Sans',sans-serif;-webkit-f
 <footer class="ft"><a href="/">Home</a><a href="/explore">Explore</a><a href="/leaderboard">Leaderboard</a><a href="/blog">Blog</a></footer>
 </div></body></html>`);
   }catch(e){res.status(500).send("Error: "+(e.message||"unknown"));}
-}`);
+}
