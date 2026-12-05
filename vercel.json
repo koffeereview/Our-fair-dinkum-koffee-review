@@ -103,6 +103,7 @@
     { "source": "/price-index", "destination": "/api/price-index" },
     { "source": "/suburb-rankings", "destination": "/api/suburb-rankings" },
     { "source": "/indie-vs-chain", "destination": "/api/indie-vs-chain" },
-    { "source": "/roaster-rankings", "destination": "/api/roaster-rankings" }
+    { "source": "/roaster-rankings", "destination": "/api/roaster-rankings" },
+    { "source": "/media", "destination": "/api/media" }
   ]
 }
