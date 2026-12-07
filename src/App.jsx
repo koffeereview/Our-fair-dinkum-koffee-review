@@ -247,18 +247,10 @@ function MapView(props) {
           const userLng = position.coords.longitude;
           map.setView([userLat, userLng], 13);
           const youAreHereIcon = L.divIcon({
-            html: '<div style="position:relative;display:flex;flex-direction:column;align-items:center">'
-              + '<style>@keyframes kr-pulse{0%{transform:scale(1);opacity:0.6}50%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:0}}</style>'
-              + '<div style="position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center">'
-              + '<div style="position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(230,192,115,0.25);animation:kr-pulse 2s ease-out infinite"></div>'
-              + '<div style="position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(230,192,115,0.15);animation:kr-pulse 2s ease-out 0.5s infinite"></div>'
-              + '<div style="position:relative;width:18px;height:18px;border-radius:50%;background:#E6C073;border:3px solid #fff;box-shadow:0 0 12px rgba(230,192,115,0.6),0 2px 8px rgba(0,0,0,0.4);z-index:2"></div>'
-              + '</div>'
-              + '<div style="margin-top:2px;background:#E6C073;color:#0d0d0f;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:2px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);z-index:2">YOU</div>'
-              + '</div>',
-            className: "", iconSize: [40, 58], iconAnchor: [20, 29],
+            html: '<div style="background:#3b82f6;border:3px solid #fff;border-radius:50%;width:16px;height:16px;box-shadow:0 0 0 4px rgba(59,130,246,0.3);"></div>',
+            className: "", iconSize: [16, 16], iconAnchor: [8, 8],
           });
-          L.marker([userLat, userLng], { icon: youAreHereIcon, zIndexOffset: 1000 }).addTo(map).bindPopup("You are here");
+          L.marker([userLat, userLng], { icon: youAreHereIcon }).addTo(map).bindPopup("You are here");
         },
         function() { setLocationError(true); }
       );
@@ -431,6 +423,37 @@ function AboutDrawer({ open, onClose }) {
               <div>
                 <div style={{ fontSize:14, fontWeight:600, color:"rgba(255,255,255,0.85)", letterSpacing:0.3 }}>Blog</div>
                 <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:2 }}>Guides, lists, deep dives</div>
+              </div>
+            </div>
+            <span style={{ fontSize:13, color:"rgba(255,255,255,0.3)" }}>→</span>
+          </a>
+
+          <div style={{ height:1, background:"linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent)", margin:"16px 0" }}/>
+
+          {/* ═══ INTELLIGENCE ═══ */}
+          <div style={{ fontSize:10, letterSpacing:3, color:"rgba(197,157,80,0.5)", paddingLeft:4, marginBottom:10 }}>INTELLIGENCE</div>
+
+          <a href="/intelligence" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"14px 18px", borderRadius:14, border:"1px solid rgba(197,157,80,0.35)", background:"rgba(197,157,80,0.07)", textDecoration:"none", marginBottom:8 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#E6C073" strokeWidth="1.8"/><path d="M2 17l10 5 10-5" stroke="#E6C073" strokeWidth="1.8"/><path d="M2 12l10 5 10-5" stroke="#E6C073" strokeWidth="1.8"/></svg>
+              </div>
+              <div>
+                <div style={{ fontSize:14, fontWeight:600, color:"#E6C073", letterSpacing:0.3 }}>Koffee Intelligence</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:2 }}>Original research & data reports</div>
+              </div>
+            </div>
+            <span style={{ fontSize:13, color:"rgba(197,157,80,0.6)" }}>→</span>
+          </a>
+
+          <a href="/media" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"14px 18px", borderRadius:14, border:"1px solid rgba(255,255,255,0.1)", background:"rgba(255,255,255,0.03)", textDecoration:"none", marginBottom:8 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <div style={{ width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M14 2v6h6" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M16 13H8M16 17H8M10 9H8" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </div>
+              <div>
+                <div style={{ fontSize:14, fontWeight:600, color:"rgba(255,255,255,0.85)", letterSpacing:0.3 }}>Media & Press</div>
+                <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:2 }}>Press resources & brand assets</div>
               </div>
             </div>
             <span style={{ fontSize:13, color:"rgba(255,255,255,0.3)" }}>→</span>
@@ -1292,6 +1315,13 @@ export default function App() {
                 <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
                 <a href="/how-we-score" style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", textDecoration: "none" }}>How We Score</a>
               </div>
+              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "8px 0" }}>
+                <a href="/intelligence" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Intelligence</a>
+                <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
+                <a href="/media" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Media</a>
+                <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
+                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Walking Map</a>
+              </div>
               <div style={{ margin: "8px 0" }}>
                 <a href="/explore" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 10, letterSpacing: 4, color: "rgba(230,192,115,0.5)", fontWeight: 400, marginBottom: 8, textDecoration: "none", display: "block" }}>EXPLORE →</a>
                 <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "nowrap" }}>
@@ -1319,6 +1349,13 @@ export default function App() {
                 <a href="/privacy" style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", textDecoration: "none" }}>Privacy</a>
                 <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
                 <a href="/how-we-score" style={{ fontSize: 12, color: "rgba(255,255,255,0.55)", textDecoration: "none" }}>How We Score</a>
+              </div>
+              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "8px 0" }}>
+                <a href="/intelligence" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Intelligence</a>
+                <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
+                <a href="/media" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Media</a>
+                <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
+                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Walking Map</a>
               </div>
               <div style={{ margin: "8px 0" }}>
                 <a href="/explore" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 10, letterSpacing: 4, color: "rgba(230,192,115,0.5)", fontWeight: 400, marginBottom: 8, textDecoration: "none", display: "block" }}>EXPLORE →</a>
