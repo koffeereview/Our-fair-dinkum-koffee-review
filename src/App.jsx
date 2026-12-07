@@ -1320,7 +1320,7 @@ export default function App() {
                 <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
                 <a href="/media" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Media</a>
                 <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
-                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Walking Map</a>
+                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Heat Map</a>
               </div>
               <div style={{ margin: "8px 0" }}>
                 <a href="/explore" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 10, letterSpacing: 4, color: "rgba(230,192,115,0.5)", fontWeight: 400, marginBottom: 8, textDecoration: "none", display: "block" }}>EXPLORE →</a>
@@ -1355,7 +1355,7 @@ export default function App() {
                 <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
                 <a href="/media" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Media</a>
                 <span style={{ color: "rgba(197,157,80,0.3)" }}>·</span>
-                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Walking Map</a>
+                <a href="/map" style={{ fontSize: 11, color: "rgba(230,192,115,0.65)", textDecoration: "none", whiteSpace: "nowrap" }}>Heat Map</a>
               </div>
               <div style={{ margin: "8px 0" }}>
                 <a href="/explore" style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 10, letterSpacing: 4, color: "rgba(230,192,115,0.5)", fontWeight: 400, marginBottom: 8, textDecoration: "none", display: "block" }}>EXPLORE →</a>
