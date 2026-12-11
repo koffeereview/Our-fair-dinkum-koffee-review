@@ -227,8 +227,32 @@ function MapView(props) {
   const cafes = props.cafes;
   const mapRef = useRef(null);
   const mapInstanceRef = useRef(null);
+  const myLocMarkerRef = useRef(null);
   const [selectedCafe, setSelectedCafe] = useState(null);
   const [locationError, setLocationError] = useState(false);
+  const [locating, setLocating] = useState(false);
+
+  function findMe() {
+    if (!navigator.geolocation || !mapInstanceRef.current) return;
+    var map = mapInstanceRef.current;
+    var L = window.L;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        if (myLocMarkerRef.current) map.removeLayer(myLocMarkerRef.current);
+        var icon = L.divIcon({
+          html: '<div style="position:relative;width:18px;height:18px"><div class="my-loc-ring-home"></div><div class="my-loc-dot-home"></div></div>',
+          className: "", iconSize: [18, 18], iconAnchor: [9, 9]
+        });
+        myLocMarkerRef.current = L.marker([lat, lng], { icon: icon }).addTo(map).bindPopup("You are here");
+        map.setView([lat, lng], 14);
+        setLocating(false);
+        setLocationError(false);
+      },
+      function() { setLocating(false); setLocationError(true); }
+    );
+  }
 
   useEffect(function() {
     if (mapInstanceRef.current) return;
@@ -240,20 +264,12 @@ function MapView(props) {
     const map = L.map(mapRef.current).setView([avgLat, avgLng], 11);
     mapInstanceRef.current = map;
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "" }).addTo(map);
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        function(position) {
-          const userLat = position.coords.latitude;
-          const userLng = position.coords.longitude;
-          map.setView([userLat, userLng], 13);
-          const youAreHereIcon = L.divIcon({
-            html: '<div style="background:#3b82f6;border:3px solid #fff;border-radius:50%;width:16px;height:16px;box-shadow:0 0 0 4px rgba(59,130,246,0.3);"></div>',
-            className: "", iconSize: [16, 16], iconAnchor: [8, 8],
-          });
-          L.marker([userLat, userLng], { icon: youAreHereIcon }).addTo(map).bindPopup("You are here");
-        },
-        function() { setLocationError(true); }
-      );
+    // Inject pulsing gold dot CSS once
+    if (!document.getElementById("my-loc-css-home")) {
+      var styleEl = document.createElement("style");
+      styleEl.id = "my-loc-css-home";
+      styleEl.textContent = "@keyframes pulse-ring-home{0%{transform:scale(1);opacity:.6}70%{transform:scale(2.5);opacity:0}100%{transform:scale(1);opacity:0}}.my-loc-ring-home{position:absolute;width:36px;height:36px;border-radius:50%;border:2px solid #E6C073;animation:pulse-ring-home 2s ease-out infinite;top:50%;left:50%;transform:translate(-50%,-50%)}.my-loc-dot-home{background:#E6C073;border:3px solid #fff;border-radius:50%;width:18px;height:18px;box-shadow:0 0 10px rgba(230,192,115,0.6)}";
+      document.head.appendChild(styleEl);
     }
     validCafes.forEach(function(cafe) {
       const color = getScoreColor(cafe.score);
@@ -273,7 +289,13 @@ function MapView(props) {
           Location access denied — showing all cafes
         </div>
       )}
-      <div ref={mapRef} style={{ height: "60vh", width: "100%", borderRadius: 16, overflow: "hidden" }} />
+      <div style={{ position: "relative" }}>
+        <div ref={mapRef} style={{ height: "60vh", width: "100%", borderRadius: 16, overflow: "hidden" }} />
+        <button onClick={findMe} disabled={locating}
+          style={{ position: "absolute", top: 10, right: 10, zIndex: 1000, background: "#0a0a0a", color: "#E6C073", border: "1px solid #E6C073", borderRadius: 8, padding: "8px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif", display: "flex", alignItems: "center", gap: 6, boxShadow: "0 2px 8px rgba(0,0,0,0.5)" }}>
+          <span style={{ fontSize: 16 }}>📍</span> {locating ? "Locating..." : "Find Me"}
+        </button>
+      </div>
       {selectedCafe && (
         <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#111", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "20px 20px 0 0", padding: 20, zIndex: 1000 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 12 }}>
