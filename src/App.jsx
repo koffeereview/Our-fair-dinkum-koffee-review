@@ -241,9 +241,10 @@ function MapView(props) {
       function(pos) {
         var lat = pos.coords.latitude, lng = pos.coords.longitude;
         if (myLocMarkerRef.current) map.removeLayer(myLocMarkerRef.current);
+        var beanSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" style="filter:drop-shadow(0 0 6px rgba(230,192,115,0.8)) drop-shadow(0 0 12px rgba(230,192,115,0.4))"><ellipse cx="16" cy="16" rx="11" ry="14" fill="#E6C073" stroke="#fff" stroke-width="2"/><path d="M16 4 C12 10, 12 22, 16 28" fill="none" stroke="#8B6914" stroke-width="1.8" stroke-linecap="round"/></svg>';
         var icon = L.divIcon({
-          html: '<div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><div class="my-loc-ring-home"></div><div class="my-loc-dot-home"></div></div>',
-          className: "", iconSize: [44, 44], iconAnchor: [22, 22]
+          html: '<div style="position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center"><div class="my-loc-ring-home"></div><div style="position:relative;z-index:1">' + beanSvg + '</div></div>',
+          className: "", iconSize: [48, 48], iconAnchor: [24, 24]
         });
         myLocMarkerRef.current = L.marker([lat, lng], { icon: icon, zIndexOffset: 9999 }).addTo(map).bindPopup("You are here");
         map.setView([lat, lng], 14);
@@ -268,7 +269,7 @@ function MapView(props) {
     if (!document.getElementById("my-loc-css-home")) {
       var styleEl = document.createElement("style");
       styleEl.id = "my-loc-css-home";
-      styleEl.textContent = "@keyframes pulse-ring-home{0%{transform:scale(1);opacity:.7}70%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:0}}.my-loc-ring-home{position:absolute;width:40px;height:40px;border-radius:50%;border:2.5px solid #E6C073;animation:pulse-ring-home 2s ease-out infinite;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}.my-loc-dot-home{background:#E6C073;border:3px solid #fff;border-radius:50%;width:18px;height:18px;box-shadow:0 0 14px rgba(230,192,115,0.8),0 0 28px rgba(230,192,115,0.4);position:relative;z-index:1}";
+      styleEl.textContent = "@keyframes pulse-ring-home{0%{transform:scale(1);opacity:.7}70%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:0}}.my-loc-ring-home{position:absolute;width:44px;height:44px;border-radius:50%;border:2.5px solid #E6C073;animation:pulse-ring-home 2s ease-out infinite;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}";
       document.head.appendChild(styleEl);
     }
     validCafes.forEach(function(cafe) {
