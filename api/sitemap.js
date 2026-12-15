@@ -87,6 +87,7 @@ export default async function handler(req,res){
       xml+=url(BASE+"/tags",today,"weekly","0.85");
       xml+=url(BASE+"/crawl",today,"weekly","0.85");
       xml+=url(BASE+"/for-cafes",today,"monthly","0.80");
+      xml+=url(BASE+"/legal",today,"yearly","0.30");
       xml+=url(BASE+"/monthly",today,"weekly","0.80");
       xml+=url(BASE+"/find-my-coffee",today,"monthly","0.80");
       xml+=url(BASE+"/guess-the-score",today,"weekly","0.75");
@@ -96,12 +97,6 @@ export default async function handler(req,res){
       xml+=url(BASE+"/countries",today,"monthly","0.75");
       xml+=url(BASE+"/best-cafes-australia",today,"weekly","0.85");
       xml+=url(BASE+"/best-coffee-australia",today,"weekly","0.85");
-      xml+=url(BASE+"/intelligence",today,"weekly","0.90");
-      xml+=url(BASE+"/price-index",today,"weekly","0.85");
-      xml+=url(BASE+"/suburb-rankings",today,"weekly","0.85");
-      xml+=url(BASE+"/indie-vs-chain",today,"weekly","0.85");
-      xml+=url(BASE+"/roaster-rankings",today,"weekly","0.85");
-      xml+=url(BASE+"/media",today,"monthly","0.80");
       // Landmarks
       var landmarks=["south-bank","queen-street-mall","brisbane-cbd","suncorp-stadium","the-gabba","fortitude-valley","howard-smith-wharves","james-street","new-farm-park","uq-st-lucia","qut-gardens-point","roma-street","west-village","eat-street","mt-coot-tha","kangaroo-point","brisbane-airport","surfers-paradise","pacific-fair","burleigh-beach"];
       landmarks.forEach(function(l){xml+=url(BASE+"/coffee-near/"+l,today,"monthly","0.65");});
