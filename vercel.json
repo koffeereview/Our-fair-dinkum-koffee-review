@@ -99,11 +99,6 @@
     { "source": "/how-we-score", "destination": "/how-we-score.html" },
     { "source": "/embed/:slug", "destination": "/api/embed?slug=:slug" },
     { "source": "/og", "destination": "/api/og" },
-    { "source": "/intelligence", "destination": "/api/koffee-intelligence" },
-    { "source": "/price-index", "destination": "/api/price-index" },
-    { "source": "/suburb-rankings", "destination": "/api/suburb-rankings" },
-    { "source": "/indie-vs-chain", "destination": "/api/indie-vs-chain" },
-    { "source": "/roaster-rankings", "destination": "/api/roaster-rankings" },
-    { "source": "/media", "destination": "/api/media" }
+    { "source": "/legal", "destination": "/api/legal" }
   ]
 }
