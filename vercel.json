@@ -99,6 +99,7 @@
     { "source": "/how-we-score", "destination": "/how-we-score.html" },
     { "source": "/embed/:slug", "destination": "/api/embed?slug=:slug" },
     { "source": "/og", "destination": "/api/og" },
-    { "source": "/legal", "destination": "/api/legal" }
+    { "source": "/legal", "destination": "/api/legal" },
+    { "source": "/coffee-personality", "destination": "/api/coffee-personality" }
   ]
 }
