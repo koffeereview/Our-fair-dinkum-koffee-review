@@ -27,7 +27,7 @@ export default async function handler(req,res){
 
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.setHeader("Cache-Control","no-cache");
-    res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Koffee Passport | Koffee Review</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
+    res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Koffee Passport | Koffee Review</title><meta name="description" content="Track your coffee journey across Australia. Check in at reviewed cafes, complete trails, and build your personal Koffee Passport."><link rel="canonical" href="https://koffeereview.com.au/passport"><meta name="robots" content="index,follow"><link rel="icon" href="/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
