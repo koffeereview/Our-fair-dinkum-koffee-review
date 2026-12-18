@@ -88,6 +88,7 @@ export default async function handler(req,res){
       xml+=url(BASE+"/crawl",today,"weekly","0.85");
       xml+=url(BASE+"/for-cafes",today,"monthly","0.80");
       xml+=url(BASE+"/legal",today,"yearly","0.30");
+      xml+=url(BASE+"/coffee-personality",today,"monthly","0.80");
       xml+=url(BASE+"/monthly",today,"weekly","0.80");
       xml+=url(BASE+"/find-my-coffee",today,"monthly","0.80");
       xml+=url(BASE+"/guess-the-score",today,"weekly","0.75");
