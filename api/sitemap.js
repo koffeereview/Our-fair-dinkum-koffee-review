@@ -30,6 +30,7 @@ const STATIC_PAGES = [
   { url: "https://koffeereview.com.au/terms", priority: "0.40", changefreq: "yearly" },
   { url: "https://koffeereview.com.au/legal", priority: "0.30", changefreq: "yearly" },
   { url: "https://koffeereview.com.au/coffee-personality", priority: "0.80", changefreq: "monthly" },
+  { url: "https://koffeereview.com.au/rate-my-order", priority: "0.80", changefreq: "monthly" },
   { url: "https://koffeereview.com.au/blog", priority: "0.80", changefreq: "weekly" },
   { url: "https://koffeereview.com.au/map", priority: "0.80", changefreq: "weekly" },
   { url: "https://koffeereview.com.au/compare", priority: "0.70", changefreq: "weekly" },
