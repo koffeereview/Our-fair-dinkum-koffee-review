@@ -14,7 +14,7 @@ function parseCSV(text){
   if(ni===-1||si===-1)return[];
   var out=[];
   for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
-  var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;
+  var city=(p[ci]||"").trim().toLowerCase();var cntry=(p[h.indexOf("country")]||"").trim();if(cntry&&cntry.toLowerCase()!=="australia")continue;
   out.push({name:n,suburb:(p[si]||"").trim(),city:(p[ci]||"").trim(),score:sc,price:(p[pi]||"$$$").trim(),notes:(p[noi]||"").trim()});}catch(e){}}
   return out;
 }
