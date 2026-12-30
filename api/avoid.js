@@ -1,6 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
 
-const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
 
 function makeSlug(name, suburb) {
   return (name + "-" + suburb).toLowerCase()
@@ -28,7 +27,7 @@ function parseCSV(text) {
     headers.forEach(function(h, i) { obj[h] = values[i] || ""; });
     obj.score = parseFloat(obj.score) || 0;
     return obj;
-  }).filter(function(c) { return c.name && c.score > 0 && !SPAIN_CITIES.includes((c.city || "").toLowerCase()); });
+  }).filter(function(c) { return c.name && c.score > 0 && (!c.country || c.country.toLowerCase() === "australia"); });
 }
 
 function getScoreColor(score) {
