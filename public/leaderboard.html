@@ -103,16 +103,16 @@
       line-height: 1.8;
     }
 
-    /* FILTER BAR */
-    .filter-bar {
+    /* COUNTRY TABS */
+    .country-tabs {
       display: flex;
       justify-content: center;
       gap: 10px;
-      padding: 30px 20px;
+      padding: 30px 20px 10px;
       flex-wrap: wrap;
     }
 
-    .filter-btn {
+    .country-tab {
       background: transparent;
       border: 1px solid #2a2a2a;
       color: #888;
@@ -125,8 +125,8 @@
       transition: all 0.2s;
     }
 
-    .filter-btn:hover,
-    .filter-btn.active {
+    .country-tab:hover,
+    .country-tab.active {
       border-color: #C9A84C;
       color: #C9A84C;
     }
@@ -353,13 +353,20 @@
   <!-- HERO -->
   <div class="hero">
     <div class="hero-eyebrow">The Definitive Ranking</div>
-    <h1>Australia's Top 10 Cafés</h1>
+    <h1 id="hero-title">Australia's Top 10 Cafés</h1>
     <div class="hero-sub">KOFFEE REVIEW  ·  600+ CAFÉS  ·  ONE SYSTEM</div>
     <div class="hero-rule"></div>
     <p class="hero-desc">
       Every café reviewed with the same two drinks. One latte. One double shot espresso.
       One score out of 10. These are the ones that earned it.
     </p>
+  </div>
+
+  <!-- COUNTRY TABS -->
+  <div class="country-tabs" id="country-tabs">
+    <button class="country-tab active" data-country="australia">🇦🇺 Australia</button>
+    <button class="country-tab" data-country="spain">🇪🇸 Spain</button>
+    <button class="country-tab" data-country="south korea">🇰🇷 South Korea</button>
   </div>
 
   <!-- LEADERBOARD TABLE -->
@@ -407,22 +414,29 @@
 
   <script>
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-    const SPAIN_CITIES = ["spain", "barcelona", "catalonia"];
 
-    function isSpain(city) {
-      return SPAIN_CITIES.includes((city || "").toLowerCase().trim());
+    var currentCountry = "australia";
+
+    function getCountry(cafe) {
+      return (cafe.country || "australia").toLowerCase().trim();
     }
 
-    function parseCSV(text) {
-      const lines = text.trim().split("\n");
-      const headers = lines[0].split(",").map(function(h) { return h.trim().replace(/"/g, ""); });
+    function parseCSVAll(text) {
+      var lines = text.trim().split("\n");
+      var headers = lines[0].split(",").map(function(h) { return h.trim().replace(/"/g, ""); });
       return lines.slice(1).map(function(line) {
-        const values = line.split(",").map(function(v) { return v.trim().replace(/"/g, ""); });
-        const obj = {};
+        var values = line.split(",").map(function(v) { return v.trim().replace(/"/g, ""); });
+        var obj = {};
         headers.forEach(function(h, i) { obj[h] = values[i] || ""; });
         obj.score = parseFloat(obj.score) || 0;
         return obj;
-      }).filter(function(c) { return c.name && c.score > 0 && !isSpain(c.city); });
+      }).filter(function(c) { return c.name && c.score > 0; });
+    }
+
+    function filterByCountry(cafes, country) {
+      return cafes.filter(function(c) {
+        return getCountry(c) === country;
+      });
     }
 
     function makeSlug(name, suburb) {
@@ -430,7 +444,8 @@
         .replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
     }
 
-    function getVerdict(score) {      if (score >= 9.0) return "ELITE";
+    function getVerdict(score) {
+      if (score >= 9.0) return "ELITE";
       if (score >= 8.0) return "GREAT ♛";
       if (score >= 7.5) return "LOVED";
       if (score >= 7.0) return "SOLID";
@@ -441,36 +456,59 @@
       return "NOT FOR US";
     }
 
-    let allCafes = [];
+    var COUNTRY_TITLES = {
+      "australia": "Australia's Top 10 Cafés",
+      "spain": "Spain's Top 10 Cafés",
+      "south korea": "South Korea's Top 10 Cafés"
+    };
 
-    function renderList(data) {
-      const container = document.getElementById('leaderboard-list');
-      const sorted = [...data].sort(function(a, b) { return b.score - a.score; }).slice(0, 10);
+    var allCafes = [];
+
+    function renderList(country) {
+      var container = document.getElementById('leaderboard-list');
+      var filtered = filterByCountry(allCafes, country);
+      var sorted = filtered.slice().sort(function(a, b) { return b.score - a.score; }).slice(0, 10);
+
+      // Update hero title
+      document.getElementById('hero-title').textContent = COUNTRY_TITLES[country] || "Top 10 Cafés";
 
       if (sorted.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:40px;color:#888;">No cafés found</div>';
+        container.innerHTML = '<div style="text-align:center;padding:40px;color:#888;">No cafés found for this region yet. Coming soon.</div>';
         return;
       }
 
       container.innerHTML = sorted.map(function(cafe, i) {
-        const rank = i + 1;
-        const rankClass = rank <= 3 ? " rank-" + rank : "";
-        const isElite = cafe.score >= 9.0;
-        const badge = isElite ? '<span class="elite-badge">ELITE</span>' : "";
-        const slug = makeSlug(cafe.name, cafe.suburb);
-        const trophy = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🏆";
-        return `
-          <a href="/review/${slug}" class="entry${rankClass}" data-city="${cafe.city}" style="text-decoration:none;color:inherit;display:flex;align-items:center;">
-            <div class="rank">${rank}</div>
-            <div class="cafe-info" style="flex:1;">
-              <div class="cafe-name">${cafe.name}${badge} <span style="font-size:14px;">${trophy}</span></div>
-              <div class="cafe-suburb">${cafe.suburb} · ${cafe.city}</div>
-            </div>
-            <div class="score">${cafe.score.toFixed(1)}</div>
-            <div class="verdict">${getVerdict(cafe.score)}</div>
-          </a>`;
+        var rank = i + 1;
+        var rankClass = rank <= 3 ? " rank-" + rank : "";
+        var isElite = cafe.score >= 9.0;
+        var badge = isElite ? '<span class="elite-badge">ELITE</span>' : "";
+        var slug = makeSlug(cafe.name, cafe.suburb);
+        var trophy = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🏆";
+        return '<a href="/review/' + slug + '" class="entry' + rankClass + '" style="text-decoration:none;color:inherit;display:flex;align-items:center;">' +
+            '<div class="rank">' + rank + '</div>' +
+            '<div class="cafe-info" style="flex:1;">' +
+              '<div class="cafe-name">' + cafe.name + badge + ' <span style="font-size:14px;">' + trophy + '</span></div>' +
+              '<div class="cafe-suburb">' + cafe.suburb + ' · ' + cafe.city + '</div>' +
+            '</div>' +
+            '<div class="score">' + cafe.score.toFixed(1) + '</div>' +
+            '<div class="verdict">' + getVerdict(cafe.score) + '</div>' +
+          '</a>';
       }).join("");
     }
+
+    // Country tab click handlers
+    document.getElementById('country-tabs').addEventListener('click', function(e) {
+      var btn = e.target.closest('.country-tab');
+      if (!btn) return;
+      var country = btn.getAttribute('data-country');
+      if (country === currentCountry) return;
+      currentCountry = country;
+      // Update active tab
+      var tabs = document.querySelectorAll('.country-tab');
+      for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
+      btn.classList.add('active');
+      renderList(country);
+    });
 
     // Load from sheet
     document.getElementById("leaderboard-list").innerHTML = '<div style="text-align:center;padding:40px;color:#888;letter-spacing:2px;font-size:12px;">LOADING...</div>';
@@ -478,8 +516,8 @@
     fetch(SHEET_URL)
       .then(function(r) { return r.text(); })
       .then(function(text) {
-        allCafes = parseCSV(text);
-        renderList(allCafes);
+        allCafes = parseCSVAll(text);
+        renderList(currentCountry);
       })
       .catch(function() {
         document.getElementById("leaderboard-list").innerHTML = '<div style="text-align:center;padding:40px;color:#888;">Could not load cafés. Please try again.</div>';
