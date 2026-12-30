@@ -1,5 +1,4 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
 
 function makeSlug(name, suburb) {
   return (name + "-" + suburb)
@@ -117,7 +116,7 @@ function renderHTML(cafe, allCafes) {
 
   // Calculate top 10 dynamically from sheet — Australian cafes only
   const top10Slugs = allCafes
-    .filter(function(c) { return !SPAIN_CITIES.includes((c.city || "").toLowerCase()); })
+    .filter(function(c) { return (!c.country || c.country.toLowerCase() === "australia"); })
     .sort(function(a, b) { return b.score - a.score; })
     .slice(0, 10)
     .map(function(c) { return makeSlug(c.name, c.suburb); });
@@ -148,7 +147,7 @@ function renderHTML(cafe, allCafes) {
     .filter(function(c) {
       return c.name !== cafe.name &&
              c.suburb.toLowerCase() === cafe.suburb.toLowerCase() &&
-             !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+             (!c.country || c.country.toLowerCase() === "australia");
     })
     .sort(function(a, b) { return b.score - a.score; })
     .slice(0, 5);
@@ -184,7 +183,7 @@ function renderHTML(cafe, allCafes) {
              c.suburb.toLowerCase() !== cafe.suburb.toLowerCase() &&
              Math.abs(c.score - cafe.score) <= 0.5 &&
              (c.city || "").toLowerCase() === (cafe.city || "").toLowerCase() &&
-             !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+             (!c.country || c.country.toLowerCase() === "australia");
     })
     .sort(function(a, b) { return Math.abs(a.score - cafe.score) - Math.abs(b.score - cafe.score); })
     .slice(0, 4);
@@ -219,7 +218,7 @@ function renderHTML(cafe, allCafes) {
         return c.name !== cafe.name &&
                c.suburb.toLowerCase() !== cafe.suburb.toLowerCase() &&
                c.score >= 6.0 &&
-               !SPAIN_CITIES.includes((c.city || "").toLowerCase()) &&
+               (!c.country || c.country.toLowerCase() === "australia") &&
                c.lat && c.lng && Math.abs(c.lat) > 1;
       })
       .map(function(c) {
