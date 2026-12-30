@@ -789,12 +789,11 @@ export default function App() {
     );
   }
 
-  const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
 
   // Calculate best cafe per suburb (Australian cafes only, 7.5+ score)
   const bestInSuburb = {};
   cafes.forEach(function(c) {
-    if (SPAIN_CITIES.includes((c.city || "").toLowerCase())) return;
+    if (c.country && c.country.toLowerCase() !== "australia") return;
     if (c.score < 7.5) return;
     const key = (c.suburb + "-" + c.city).toLowerCase();
     if (!bestInSuburb[key] || c.score > bestInSuburb[key].score) {
@@ -1236,7 +1235,7 @@ export default function App() {
                       {(function() {
                         const key = (cafe.suburb + "-" + cafe.city).toLowerCase();
                         const best = bestInSuburb[key];
-                        if (best && best.id === cafe.id && !SPAIN_CITIES.includes((cafe.city || "").toLowerCase())) {
+                        if (best && best.id === cafe.id && (!cafe.country || cafe.country.toLowerCase() === "australia")) {
                           return <div style={{ fontSize: 11, color: "#c8a96e", marginTop: 4, fontWeight: 600, letterSpacing: 1 }}>⭐ Best in {cafe.suburb}</div>;
                         }
                         return null;
