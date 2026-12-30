@@ -1,5 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN = ["barcelona","catalonia","spain"];
+
 function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
 function makeSlug(n,s){return(n+"-"+s).toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-").trim();}
@@ -21,13 +21,13 @@ export default async function handler(req,res){
     var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
     var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score");
     var cafes=[];var cafeMap={};
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim();if(SPAIN.indexOf(city.toLowerCase())!==-1)continue;var sl=makeSlug(n,(p[si]||"").trim());
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim();var coi=h.indexOf("country");var country=(p[coi]||"").trim();if(country&&country.toLowerCase()!=="australia")continue;var sl=makeSlug(n,(p[si]||"").trim());
     cafeMap[sl]={n:n,s:(p[si]||"").trim(),c:city,sc:sc};}catch(e){}}
     var mustVisitSlugs=Object.keys(cafeMap).filter(function(k){return cafeMap[k].sc>=7.5;});
 
     res.setHeader("Content-Type","text/html; charset=utf-8");
     res.setHeader("Cache-Control","no-cache");
-    res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Koffee Passport | Koffee Review</title><meta name="description" content="Track your coffee journey across Australia. Check in at reviewed cafes, complete trails, and build your personal Koffee Passport."><link rel="canonical" href="https://koffeereview.com.au/passport"><meta name="robots" content="index,follow"><link rel="icon" href="/logo.webp">
+    res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Koffee Passport | Koffee Review</title><meta name="robots" content="noindex"><link rel="icon" href="/logo.webp">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
