@@ -10,7 +10,7 @@ export default async function handler(req,res){
     var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),ri=h.indexOf("roaster"),pi=h.indexOf("price");
 
     var roasters={};var totalCafes=0;var cafesWithRoaster=0;
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;totalCafes++;
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();var cntry=(p[h.indexOf("country")]||"").trim();if(cntry&&cntry.toLowerCase()!=="australia")continue;totalCafes++;
     var roaster=(ri!==-1?(p[ri]||""):"").trim();if(!roaster)continue;cafesWithRoaster++;
     var sub=(p[si]||"").trim();var priceRaw=(p[pi]||"").trim();var price=(priceRaw.match(/\$/g)||[]).length||0;
     // Normalise roaster name
