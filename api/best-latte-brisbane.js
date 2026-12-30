@@ -1,5 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
+
 const LATTE_KEYWORDS = ["latte", "milk", "smooth", "balance", "creamy", "silky", "texture", "velvety"];
 
 function splitCSVLine(line) {
@@ -24,7 +24,7 @@ function parseCSV(text) {
     obj.score = parseFloat(obj.score) || 0;
     return obj;
   }).filter(function(c) {
-    return c.name && c.score > 0 && !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+    return c.name && c.score > 0 && (!c.country||c.country.toLowerCase()==="australia");
   });
 }
 
