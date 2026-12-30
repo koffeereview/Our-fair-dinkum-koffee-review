@@ -1,5 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN = ["barcelona","catalonia","spain"];
+
 function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
 
 export default async function handler(req,res){
@@ -9,7 +9,7 @@ export default async function handler(req,res){
     var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
     var sci=h.indexOf("score");
     var total=0;var mustVisit=0;
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[h.indexOf("city")]||"").trim();if(SPAIN.indexOf(city.toLowerCase())!==-1)continue;total++;if(sc>=7.5)mustVisit++;}catch(e){}}
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[h.indexOf("city")]||"").trim();var cntry=(p[h.indexOf("country")]||"").trim();if(cntry&&cntry.toLowerCase()!=="australia")continue;total++;if(sc>=7.5)mustVisit++;}catch(e){}}
     var year=new Date().getFullYear();
 
     var html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
