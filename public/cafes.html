@@ -86,7 +86,7 @@
 
   <script>
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-    const SPAIN = ["barcelona", "catalonia", "spain"];
+    
 
     fetch(SHEET_URL).then(function(r) { return r.text(); }).then(function(text) {
       const lines = text.trim().split("\n");
@@ -97,7 +97,7 @@
         headers.forEach(function(h,i) { obj[h] = vals[i] || ""; });
         obj.score = parseFloat(obj.score) || 0;
         return obj;
-      }).filter(function(c) { return c.name && c.score > 0 && !SPAIN.includes((c.city||"").toLowerCase()); });
+      }).filter(function(c) { return c.name && c.score > 0 && (!c.country||c.country.toLowerCase()==="australia"); });
 
       function rows(list, showCity) {
         return list.sort(function(a,b) { return b.score - a.score; }).map(function(c) {
