@@ -1,5 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN = ["barcelona","catalonia","spain"];
+
 function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
 function makeSlug(n,s){return(n+"-"+s).toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-").trim();}
@@ -17,7 +17,7 @@ export default async function handler(req,res){
     var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),noi=h.indexOf("notes");
     var cafes=[];
     for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0||sc>=5.5)continue;
-    var city=(p[ci]||"").trim();if(SPAIN.indexOf(city.toLowerCase())!==-1)continue;
+    var city=(p[ci]||"").trim();var coi=h.indexOf("country");var country=(p[coi]||"").trim();if(country&&country.toLowerCase()!=="australia")continue;
     if(city.toLowerCase()!==cityParam)continue;
     cafes.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc,notes:(p[noi]||"").trim()});}catch(e){}}
 
@@ -49,7 +49,7 @@ export default async function handler(req,res){
 
     // Other cities with avoid cafes
     var allCafes=[];
-    for(var j=1;j<lines.length;j++){try{var pp=splitCSV(lines[j]);var nn=(pp[ni]||"").trim();if(!nn)continue;var ssc=parseFloat(pp[sci])||0;if(ssc<=0||ssc>=5.5)continue;var cc=(pp[ci]||"").trim();if(SPAIN.indexOf(cc.toLowerCase())!==-1||cc.toLowerCase()===cityParam)continue;allCafes.push({city:cc});}catch(e){}}
+    for(var j=1;j<lines.length;j++){try{var pp=splitCSV(lines[j]);var nn=(pp[ni]||"").trim();if(!nn)continue;var ssc=parseFloat(pp[sci])||0;if(ssc<=0||ssc>=5.5)continue;var cc=(pp[ci]||"").trim();var cco=(pp[h.indexOf("country")]||"").trim();if((cco&&cco.toLowerCase()!=="australia")||cc.toLowerCase()===cityParam)continue;allCafes.push({city:cc});}catch(e){}}
     var otherCityMap={};allCafes.forEach(function(c){otherCityMap[c.city]=(otherCityMap[c.city]||0)+1;});
     var otherLinks=Object.keys(otherCityMap).sort(function(a,b){return otherCityMap[b]-otherCityMap[a];}).map(function(c){
       var s=c.toLowerCase().replace(/\s+/g,"-");
