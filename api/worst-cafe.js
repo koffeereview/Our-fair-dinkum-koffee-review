@@ -1,5 +1,4 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
 
 function splitCSVLine(line) {
   const result = []; let current = ""; let inQuotes = false;
@@ -23,7 +22,7 @@ function parseCSV(text) {
     obj.score = parseFloat(obj.score) || 0;
     return obj;
   }).filter(function(c) {
-    return c.name && c.score > 0 && !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+    return c.name && c.score > 0 && (!c.country || c.country.toLowerCase() === "australia");
   });
 }
 
@@ -45,7 +44,7 @@ export default async function handler(req, res) {
 
     // Get worst cafe per suburb (below 4.0 only)
     const avoidCafes = cafes.filter(function(c) {
-      return c.score < 4.0 && !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+      return c.score < 4.0 && (!c.country || c.country.toLowerCase() === "australia");
     });
 
     // Group by suburb and get lowest scored
