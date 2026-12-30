@@ -11,7 +11,7 @@ function parseCSV(text){
   if(ni===-1||si===-1)return[];
   var out=[];
   for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
-  var city=(p[ci]||"").trim();if(["barcelona","catalonia","spain"].indexOf(city.toLowerCase())!==-1)continue;
+  var city=(p[ci]||"").trim();var coi=h.indexOf("country");var country=(p[coi]||"").trim();if(country&&country.toLowerCase()!=="australia")continue;
   out.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc});}catch(e){}}
   return out;
 }
@@ -32,7 +32,7 @@ export default async function handler(req,res){
   try{
     var response=await fetch(SHEET_URL);var text=await response.text();var allParsed=parseCSVAll(text);
     var total=allParsed.length;
-    var cafes=allParsed.filter(function(c){return["barcelona","catalonia","spain"].indexOf(c.city.toLowerCase())===-1;});
+    var cafes=allParsed.filter(function(c){return !c.country||c.country.toLowerCase()==="australia";});
     var cityCount={};cafes.forEach(function(c){if(c.city)cityCount[c.city]=(cityCount[c.city]||0)+1;});
     var cities=Object.keys(cityCount).sort(function(a,b){return cityCount[b]-cityCount[a];});
     var suburbCount={};cafes.forEach(function(c){if(c.suburb){suburbCount[c.suburb]=(suburbCount[c.suburb]||0)+1;}});
