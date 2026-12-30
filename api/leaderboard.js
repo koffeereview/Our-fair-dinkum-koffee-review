@@ -1,5 +1,4 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-const SPAIN_CITIES = ["barcelona", "catalonia", "spain"];
 
 function splitCSVLine(line) {
   const result = []; let current = ""; let inQuotes = false;
@@ -23,7 +22,7 @@ function parseCSV(text) {
     obj.score = parseFloat(obj.score) || 0;
     return obj;
   }).filter(function(c) {
-    return c.name && c.score > 0 && !SPAIN_CITIES.includes((c.city || "").toLowerCase());
+    return c.name && c.score > 0;
   });
 }
 
@@ -58,17 +57,28 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(SHEET_URL);
     const text = await response.text();
-    const cafes = parseCSV(text);
+    const allCafes = parseCSV(text);
+
+    // Get country from query param, default australia
+    const qCountry = (req.query.country || "australia").toLowerCase().trim();
+    const cafes = allCafes.filter(function(c) {
+      var cc = (c.country || "australia").toLowerCase().trim();
+      return cc === qCountry;
+    });
 
     const top10 = cafes
       .sort(function(a, b) { return b.score - a.score; })
       .slice(0, 10);
 
-    const title = "Top 10 Cafés in Australia 2026 | Koffee Review";
-    const desc = "Australia's highest rated cafés reviewed by Koffee Review. One latte and one double shot espresso every time. No sponsorships. Just honest scores.";
+    const countryNames = { "australia": "Australia", "spain": "Spain", "south korea": "South Korea" };
+    const countryName = countryNames[qCountry] || qCountry.charAt(0).toUpperCase() + qCountry.slice(1);
+
+    const title = "Top 10 Cafés in " + countryName + " 2026 | Koffee Review";
+    const desc = countryName + "'s highest rated cafés reviewed by Koffee Review. One latte and one double shot espresso every time. No sponsorships. Just honest scores.";
     const canonicalUrl = "https://koffeereview.com.au/leaderboard";
 
     // Podium — #2 left, #1 centre, #3 right
+    const hasPodium = top10.length >= 3;
     const p1 = top10[0]; const p2 = top10[1]; const p3 = top10[2];
 
     function podiumBlock(cafe, height, bgColor, borderColor, scoreColor, emoji, textColor) {
@@ -177,15 +187,24 @@ export default async function handler(req, res) {
       "</nav>\n" +
       "<div class=\"hero\">\n" +
       "  <div class=\"eyebrow\">KOFFEE REVIEW \u00b7 600+ CAF\u00c9S \u00b7 ONE SYSTEM</div>\n" +
-      "  <h1>Australia's Top 10 Caf\u00e9s</h1>\n" +
+      "  <h1>" + countryName + "'s Top 10 Caf\u00e9s</h1>\n" +
       "  <p class=\"subtitle\">One latte. One espresso. One honest score.</p>\n" +
       "</div>\n" +
+      "<div style=\"display:flex;justify-content:center;gap:10px;padding:0 24px 28px;flex-wrap:wrap;\">\n" +
+      "  <a href=\"/leaderboard\" style=\"padding:8px 20px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:Georgia,serif;text-decoration:none;border:1px solid " + (qCountry === "australia" ? "rgba(197,157,80,0.6);color:#c8a96e" : "rgba(255,255,255,0.12);color:rgba(255,255,255,0.4)") + ";border-radius:6px;transition:all 0.2s;\">\uD83C\uDDE6\uD83C\uDDFA Australia</a>\n" +
+      "  <a href=\"/leaderboard?country=spain\" style=\"padding:8px 20px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:Georgia,serif;text-decoration:none;border:1px solid " + (qCountry === "spain" ? "rgba(197,157,80,0.6);color:#c8a96e" : "rgba(255,255,255,0.12);color:rgba(255,255,255,0.4)") + ";border-radius:6px;transition:all 0.2s;\">\uD83C\uDDEA\uD83C\uDDF8 Spain</a>\n" +
+      "  <a href=\"/leaderboard?country=south+korea\" style=\"padding:8px 20px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-family:Georgia,serif;text-decoration:none;border:1px solid " + (qCountry === "south korea" ? "rgba(197,157,80,0.6);color:#c8a96e" : "rgba(255,255,255,0.12);color:rgba(255,255,255,0.4)") + ";border-radius:6px;transition:all 0.2s;\">\uD83C\uDDF0\uD83C\uDDF7 South Korea</a>\n" +
+      "</div>\n" +
+      (hasPodium ? (
       "<div class=\"podium\">\n" +
       podiumBlock(p2, 58, "rgba(255,255,255,0.08)", "rgba(255,255,255,0.18)", "rgba(255,255,255,0.8)", "&#x1F948;", "rgba(255,255,255,0.8)") +
       podiumBlock(p1, 82, "rgba(197,157,80,0.25)", "rgba(197,157,80,0.5)", "#c8a96e", "&#x1F947;", "#f5e6c8") +
       podiumBlock(p3, 44, "rgba(251,146,60,0.1)", "rgba(251,146,60,0.3)", "rgba(251,146,60,0.8)", "&#x1F949;", "rgba(255,255,255,0.7)") +
       "</div>\n" +
-      "<div class=\"ranked\">" + rankedRows + "</div>\n" +
+      "<div class=\"ranked\">" + rankedRows + "</div>\n"
+      ) : (
+      "<div style=\"max-width:680px;margin:0 auto;padding:40px 24px;text-align:center;\"><div style=\"font-size:14px;color:rgba(255,255,255,0.4);\">No cafés reviewed in " + countryName + " yet. Coming soon.</div></div>\n"
+      )) +
       // EMAIL CARD
       "<div class=\"email-card\" id=\"email-card\">\n" +
       "  <div class=\"ec-head\">\n" +
