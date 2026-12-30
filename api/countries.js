@@ -1,12 +1,5 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
 
-// Map sheet city values to country
-var COUNTRY_MAP = {
-  "barcelona": "Spain",
-  "catalonia": "Spain",
-  "spain": "Spain"
-};
-// Add more as you travel: "tokyo": "Japan", "london": "England", etc.
 
 function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
@@ -27,9 +20,9 @@ export default async function handler(req,res){
     var text=await response.text();
     var lines=text.split("\n").filter(function(l){return l.trim();});
     var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
-    var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),noi=h.indexOf("notes"),pi=h.indexOf("price");
+    var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),noi=h.indexOf("notes"),pi=h.indexOf("price"),coi=h.indexOf("country");
 
-    // Parse only international cafes
+    // Parse only international cafes (country column is not empty and not "australia")
     var intlCafes=[];
     for(var i=1;i<lines.length;i++){
       try{
@@ -37,9 +30,11 @@ export default async function handler(req,res){
         var n=(p[ni]||"").trim();if(!n)continue;
         var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
         var city=(p[ci]||"").trim();
-        var country=COUNTRY_MAP[city.toLowerCase()];
-        if(!country)continue;
-        intlCafes.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc,notes:(p[noi]||"").trim(),price:(p[pi]||"").trim(),country:country});
+        var country=(coi!==-1?(p[coi]||""):"").trim();
+        if(!country||country.toLowerCase()==="australia")continue;
+        // Capitalise country name: "spain" → "Spain", "south korea" → "South Korea"
+        var countryName=country.replace(/\b\w/g,function(c){return c.toUpperCase();});
+        intlCafes.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc,notes:(p[noi]||"").trim(),price:(p[pi]||"").trim(),country:countryName});
       }catch(e){}
     }
 
