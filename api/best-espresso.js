@@ -1,5 +1,4 @@
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRYEU8Khk3R5I879v3FcXPqhq0aCXa2ZWM1BwwJOyUitx2Boak_AFTOkwvB8qQrKIeU55NM4htFjHbI/pub?gid=0&single=true&output=csv";
-
 function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function splitCSV(line){var r=[],c="",q=false;for(var i=0;i<line.length;i++){var ch=line[i];if(ch==='"')q=!q;else if(ch===","&&!q){r.push(c.trim());c="";}else c+=ch;}r.push(c.trim());return r;}
 function makeSlug(n,s){return(n+"-"+s).toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-").trim();}
@@ -14,10 +13,10 @@ export default async function handler(req,res){
     var response=await fetch(SHEET_URL);var text=await response.text();
     var lines=text.split("\n").filter(function(l){return l.trim();});
     var h=splitCSV(lines[0]).map(function(x){return x.trim().toLowerCase();});
-    var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),noi=h.indexOf("notes"),pi=h.indexOf("price");
+    var ni=h.indexOf("name"),si=h.indexOf("suburb"),ci=h.indexOf("city"),sci=h.indexOf("score"),noi=h.indexOf("notes"),pi=h.indexOf("price"),coi=h.indexOf("country");
     var cafes=[];
     for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;
-    var city=(p[ci]||"").trim();var coi=h.indexOf("country");var country=(p[coi]||"").trim();if(country&&country.toLowerCase()!=="australia")continue;
+    var city=(p[ci]||"").trim();var country=(coi!==-1?(p[coi]||""):"").trim();if(country&&country.toLowerCase()!=="australia")continue;
     if(!isNational&&city.toLowerCase()!==cityParam)continue;
     cafes.push({name:n,suburb:(p[si]||"").trim(),city:city,score:sc,notes:(p[noi]||"").trim(),price:(p[pi]||"").trim()});}catch(e){}}
 
@@ -43,7 +42,7 @@ export default async function handler(req,res){
     // Other cities
     var allLines=text.split("\n").filter(function(l){return l.trim();});
     var allCityMap={};
-    for(var j=1;j<allLines.length;j++){try{var pp=splitCSV(allLines[j]);var cc=(pp[ci]||"").trim();var cco=(pp[h.indexOf("country")]||"").trim();if(!cc||(cco&&cco.toLowerCase()!=="australia"))continue;allCityMap[cc]=(allCityMap[cc]||0)+1;}catch(e){}}
+    for(var j=1;j<allLines.length;j++){try{var pp=splitCSV(allLines[j]);var cc=(pp[ci]||"").trim();if(!cc)continue;var cty=(coi!==-1?(pp[coi]||""):"").trim();if(cty&&cty.toLowerCase()!=="australia")continue;allCityMap[cc]=(allCityMap[cc]||0)+1;}catch(e){}}
     var otherCities=Object.keys(allCityMap).filter(function(c){return c.toLowerCase()!==cityParam;}).sort(function(a,b){return allCityMap[b]-allCityMap[a];}).slice(0,8);
     var cityLinks=otherCities.map(function(c){
       var s=c.toLowerCase().replace(/[^a-z0-9\s-]/g,"").replace(/\s+/g,"-");
