@@ -11,7 +11,7 @@ export default async function handler(req,res){
 
     var total=0,totalScore=0,suburbs={},cities={},mustVisit=0,elite=0;
     var scores=[];
-    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();if(["barcelona","catalonia","spain"].indexOf(city)!==-1)continue;total++;totalScore+=sc;scores.push(sc);var sub=(p[si]||"").trim();if(sub)suburbs[sub]=true;if(city)cities[city]=true;if(sc>=7.5)mustVisit++;if(sc>=9.0)elite++;}catch(e){}}
+    for(var i=1;i<lines.length;i++){try{var p=splitCSV(lines[i]);var n=(p[ni]||"").trim();if(!n)continue;var sc=parseFloat(p[sci])||0;if(sc<=0)continue;var city=(p[ci]||"").trim().toLowerCase();var cntry=(p[h.indexOf("country")]||"").trim();if(cntry&&cntry.toLowerCase()!=="australia")continue;total++;totalScore+=sc;scores.push(sc);var sub=(p[si]||"").trim();if(sub)suburbs[sub]=true;if(city)cities[city]=true;if(sc>=7.5)mustVisit++;if(sc>=9.0)elite++;}catch(e){}}
 
     var suburbCount=Object.keys(suburbs).length;
     var cityCount=Object.keys(cities).length;
